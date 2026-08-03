@@ -1,0 +1,96 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+
+<f:section name="Main">
+    <style>
+        .cavok-status { font-family: system-ui, sans-serif; border: 1px solid #d0d0d0; border-radius: 6px; padding: 1rem 1.25rem; margin: 0 0 1rem; }
+        .cavok-status h3 { margin: 0 0 .75rem; font-size: 1.1rem; }
+        .cavok-status dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0; }
+        .cavok-status dt { font-weight: 600; color: #555; }
+        .cavok-status dd { margin: 0; word-break: break-all; }
+        .cavok-badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+        .cavok-badge--ok { background: #d6f5d6; color: #1a661a; }
+        .cavok-badge--fail { background: #fadadd; color: #9b1c1c; }
+        .cavok-badge--idle { background: #eee; color: #555; }
+        .cavok-message { margin-top: .75rem; padding: .5rem .75rem; border-radius: 4px; background: #f6f6f6; font-family: monospace; font-size: .85rem; }
+        .cavok-warning { margin-top: .5rem; padding: .5rem .75rem; border-radius: 4px; background: #fff4d6; border-left: 3px solid #c88a00; font-size: .85rem; }
+    </style>
+
+    <f:if condition="{storages}">
+        <f:then>
+            <f:for each="{storages}" as="storage">
+                <div class="cavok-status">
+                    <h3>
+                        Storage {storage.uid}: {storage.name}
+                        <f:if condition="{storage.tested}">
+                            <f:then>
+                                <f:if condition="{storage.connected}">
+                                    <f:then><span class="cavok-badge cavok-badge--ok">connected</span></f:then>
+                                    <f:else><span class="cavok-badge cavok-badge--fail">no connection</span></f:else>
+                                </f:if>
+                            </f:then>
+                            <f:else><span class="cavok-badge cavok-badge--idle">not tested</span></f:else>
+                        </f:if>
+                    </h3>
+
+                    <f:if condition="{settings.showConfiguration}">
+                        <dl>
+                            <dt>Driver</dt><dd>{storage.driver}</dd>
+                            <dt>API URL</dt><dd>{storage.apiUrl}</dd>
+                            <dt>Username</dt><dd>{storage.apiUsername}</dd>
+                            <dt>Password</dt>
+                            <dd>
+                                <f:if condition="{storage.hasPassword}">
+                                    <f:then>set</f:then>
+                                    <f:else>not set</f:else>
+                                </f:if>
+                            </dd>
+                            <dt>Language ID</dt><dd>{storage.languageId}</dd>
+                            <dt>Capabilities</dt>
+                            <dd>
+                                online: <f:if condition="{storage.online}"><f:then>yes</f:then><f:else>no</f:else></f:if>,
+                                browsable: <f:if condition="{storage.browsable}"><f:then>yes</f:then><f:else>no</f:else></f:if>,
+                                writable: <f:if condition="{storage.writable}"><f:then>yes</f:then><f:else>no</f:else></f:if>
+                            </dd>
+                        </dl>
+                    </f:if>
+
+                    <f:if condition="{storage.rootFolders}">
+                        <dl>
+                            <dt>Root folders</dt>
+                            <dd>
+                                <f:for each="{storage.rootFolders}" as="rootFolder" iteration="i">{rootFolder}<f:if condition="!{i.isLast}">, </f:if></f:for>
+                            </dd>
+                        </dl>
+                    </f:if>
+
+                    <f:if condition="{storage.message}">
+                        <p class="cavok-message">{storage.message}</p>
+                    </f:if>
+
+                    <f:for each="{storage.warnings}" as="warning">
+                        <p class="cavok-warning">⚠ {warning}</p>
+                    </f:for>
+                </div>
+            </f:for>
+
+            <f:if condition="{metadataMapping}">
+                <div class="cavok-status">
+                    <h3>Metadata mapping</h3>
+                    <dl>
+                        <f:for each="{metadataMapping}" as="falField" key="metaId">
+                            <dt>metaID {metaId}</dt><dd>{falField}</dd>
+                        </f:for>
+                    </dl>
+                </div>
+            </f:if>
+        </f:then>
+        <f:else>
+            <div class="cavok-status">
+                <h3>No Cavok storage found <span class="cavok-badge cavok-badge--fail">missing</span></h3>
+                <p class="cavok-message">Create one in the backend: List module &gt; page ID 0 &gt; New &gt; File Storage &gt; driver "Cavok DAM".</p>
+            </div>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

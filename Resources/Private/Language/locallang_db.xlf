@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+    <file source-language="en" datatype="plaintext" original="messages" date="2026-07-17T10:00:00Z" product-name="cavok">
+        <header/>
+        <body>
+            <trans-unit id="driver.apiUrl">
+                <source>Cavok REST API URL</source>
+            </trans-unit>
+            <trans-unit id="driver.apiUrl.description">
+                <source>Endpoint of the Cavok REST API, including the trailing /rest/ path.</source>
+            </trans-unit>
+            <trans-unit id="driver.apiUsername">
+                <source>API user</source>
+            </trans-unit>
+            <trans-unit id="driver.apiPassword">
+                <source>API password</source>
+            </trans-unit>
+            <trans-unit id="driver.credentials.description">
+                <source>Supports %env(VAR_NAME)% to read the value from the environment instead of storing it in the database — recommended for the password.</source>
+            </trans-unit>
+            <trans-unit id="driver.languageId">
+                <source>Cavok language ID</source>
+            </trans-unit>
+            <trans-unit id="driver.languageId.description">
+                <source>Language used for metadata requests. See GET /languages of your instance.</source>
+            </trans-unit>
+            <trans-unit id="driver.rootFolder">
+                <source>Root directory ID</source>
+            </trans-unit>
+            <trans-unit id="driver.rootFolder.description">
+                <source>Cavok directory ID to mount as the storage root. Leave empty to mount all directories the API user can see.</source>
+            </trans-unit>
+            <trans-unit id="driver.timeout">
+                <source>HTTP timeout (seconds)</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

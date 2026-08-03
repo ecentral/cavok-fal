@@ -1,0 +1,4 @@
+name: fairway/cavok-demo
+label: 'Cavok DAM — demo page'
+dependencies:
+  - fairway/cavok
