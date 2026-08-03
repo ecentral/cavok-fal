@@ -1,0 +1,57 @@
+{
+  "name": "fairway/cavok",
+  "type": "typo3-cms-extension",
+  "description": "Adds Cavok DAM SaaS FAL driver.",
+  "homepage": "https://gitlab.ecentral.de/fairway/fairway-cavok",
+  "license": "GPL-2.0-or-later",
+  "keywords": [
+    "TYPO3 CMS",
+    "Cavok",
+    "DAM",
+    "FAL"
+  ],
+  "authors": [
+    {
+      "name": "Mohamad Omeirat",
+      "role": "Developer",
+      "email": "m.omeirat@ecentral.de"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "ext-json": "*",
+    "typo3/cms-core": "^13.4 || ^14.0",
+    "typo3/cms-extbase": "^13.4 || ^14.0",
+    "typo3/cms-fluid": "^13.4 || ^14.0",
+    "typo3/cms-filemetadata": "^13.4 || ^14.0",
+    "typo3/cms-filelist": "^13.4 || ^14.0",
+    "guzzlehttp/guzzle": "^7.3",
+    "psr/log": "^3.0",
+    "symfony/console": "^6.4 || ^7.0",
+    "fairway/cavok-api": "@dev"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.0",
+    "phpstan/phpstan": "^1.10"
+  },
+  "autoload": {
+    "psr-4": {
+      "Fairway\\Cavok\\": "Classes"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Fairway\\Cavok\\Tests\\": "Tests"
+    }
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "cavok"
+    }
+  },
+  "scripts": {
+    "phpcsfixer": "php-cs-fixer fix --config=.php-cs-fixer.dist.php -v --dry-run --using-cache=no --diff",
+    "phpcsfixer:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php -v --using-cache=no --diff",
+    "phpstan": "phpstan analyse -c phpstan.neon"
+  }
+}

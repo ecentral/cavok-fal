@@ -1,0 +1,33 @@
+parameters:
+  level: 6
+  paths:
+    - Classes
+    - Configuration
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    # TYPO3's FAL DriverInterface documents identifiers as non-empty-string, so
+    # PHPStan sees the defensive "=== ''" guards as dead. FAL still hands drivers
+    # empty identifiers (root probes, uninitialised state), and LocalDriver guards
+    # them the same way, so the checks stay.
+    -
+      identifier: identical.alwaysFalse
+      path: Classes/Resource/Driver/CavokDriver.php
+    -
+      identifier: ternary.elseUnreachable
+      path: Classes/Resource/Driver/CavokDriver.php
+    # The same interface documents "not found" lookups as non-empty-string and
+    # folder listings as list<string>, while FAL drivers return '' and keyed
+    # arrays, mirroring TYPO3's own LocalDriver.
+    -
+      identifier: return.type
+      path: Classes/Resource/Driver/CavokDriver.php
+    -
+      identifier: method.childReturnType
+      path: Classes/Resource/Driver/CavokDriver.php
+    # v13 offers InlineStackProcessor::getCurrentStructureDomObjectIdPrefix(), v14 renamed it
+    # to getDomObjectIdPrefixFromStructure(). Both are resolved at runtime via method_exists()
+    # to keep a single class for both majors, so analysing against either one reports the call
+    # meant for the other.
+    -
+      identifier: method.notFound
+      path: Classes/Form/Container/FilesControlContainer.php
