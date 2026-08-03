@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the "cavok" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE file that was distributed with this source code.
+ */
+
+namespace Fairway\Cavok\Form\Container;
+
+use Fairway\Cavok\Browser\CavokAssetBrowser;
+use Fairway\Cavok\Resource\Driver\CavokDriver;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use TYPO3\CMS\Backend\Form\Container\FilesControlContainer as CoreFilesControlContainer;
+use TYPO3\CMS\Backend\Form\InlineStackProcessor;
+use TYPO3\CMS\Core\Crypto\HashService;
+use TYPO3\CMS\Core\Imaging\IconFactory;
+use TYPO3\CMS\Core\Resource\DefaultUploadFolderResolver;
+use TYPO3\CMS\Core\Resource\OnlineMedia\Helpers\OnlineMediaHelperRegistry;
+use TYPO3\CMS\Core\Resource\StorageRepository;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+/**
+ * Adds a "Cavok" button next to the file selectors, wired to the element browser via t3js-element-browser.
+ * getFileSelectors() is variadic on purpose: v13 gets (configuration, filter), v14 (inlineStructure, configuration, filter).
+ */
+class FilesControlContainer extends CoreFilesControlContainer
+{
+    /** The core declares this private, so it is repeated here. */
+    protected const FILE_REFERENCE_TABLE = 'sys_file_reference';
+
+    /** The core keeps its own processor private, so it is captured again here. */
+    protected InlineStackProcessor $stackProcessor;
+
+    public function __construct(
+        IconFactory $iconFactory,
+        InlineStackProcessor $inlineStackProcessor,
+        EventDispatcherInterface $eventDispatcher,
+        OnlineMediaHelperRegistry $onlineMediaHelperRegistry,
+        DefaultUploadFolderResolver $defaultUploadFolderResolver,
+        HashService $hashService,
+    ) {
+        $this->stackProcessor = $inlineStackProcessor;
+
+        parent::__construct(
+            $iconFactory,
+            $inlineStackProcessor,
+            $eventDispatcher,
+            $onlineMediaHelperRegistry,
+            $defaultUploadFolderResolver,
+            $hashService,
+        );
+    }
+
+    /**
+     * @param mixed ...$arguments
+     *
+     * @return array<int, string>
+     */
+    protected function getFileSelectors(...$arguments): array
+    {
+        $selectors = parent::getFileSelectors(...$arguments);
+
+        $inlineStructure = count($arguments) >= 3 ? $arguments[0] : null;
+        $inlineConfiguration = count($arguments) >= 3 ? $arguments[1] : ($arguments[0] ?? []);
+
+        if (!is_array($inlineConfiguration)) {
+            return $selectors;
+        }
+
+        $children = $this->data['parameterArray']['fieldConf']['children'] ?? [];
+
+        if ((int)($inlineConfiguration['maxitems'] ?? 0) <= count($children)) {
+            return $selectors;
+        }
+
+        foreach (GeneralUtility::makeInstance(StorageRepository::class)->findAll() as $storage) {
+            if ($storage->getDriverType() !== CavokDriver::DRIVER_NAME || $storage->getUid() <= 0) {
+                continue;
+            }
+
+            $selectors[] = $this->renderCavokButton(
+                $inlineConfiguration,
+                $inlineStructure,
+                $storage->getUid(),
+                $storage->getName(),
+            );
+        }
+
+        return $selectors;
+    }
+
+    /**
+     * @param array<string, mixed> $inlineConfiguration
+     * @param array<mixed>|null $inlineStructure
+     */
+    protected function renderCavokButton(
+        array $inlineConfiguration,
+        ?array $inlineStructure,
+        int $storageUid,
+        string $storageName,
+    ): string {
+        $allowed = (string)($inlineConfiguration['allowed'] ?? '');
+        $objectPrefix = $this->domObjectIdPrefix($inlineStructure) . '-' . self::FILE_REFERENCE_TABLE;
+        $browserParams = '|||' . $allowed . '|' . $objectPrefix . '|' . $storageUid;
+        $title = sprintf(
+            $this->getLanguageService()->sL(CavokAssetBrowser::LANG_FILE . ':formEngine.selectFrom'),
+            $storageName,
+        );
+
+        return sprintf(
+            '<button type="button" class="btn btn-default t3js-element-browser" data-mode="%s" data-params="%s" title="%s">%s</button>',
+            CavokAssetBrowser::IDENTIFIER,
+            htmlspecialchars($browserParams),
+            htmlspecialchars($title),
+            htmlspecialchars($title),
+        );
+    }
+
+    /**
+     * @param array<mixed>|null $inlineStructure
+     */
+    protected function domObjectIdPrefix(?array $inlineStructure): string
+    {
+        $pid = $this->data['inlineFirstPid'] ?? 0;
+
+        if ($inlineStructure !== null && method_exists($this->stackProcessor, 'getDomObjectIdPrefixFromStructure')) {
+            return $this->stackProcessor->getDomObjectIdPrefixFromStructure($inlineStructure, $pid);
+        }
+
+        return $this->stackProcessor->getCurrentStructureDomObjectIdPrefix($pid);
+    }
+}

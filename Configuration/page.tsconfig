@@ -1,0 +1,7 @@
+# The element browser prints the raw folder identifier, which reads as "folder<>17782"
+# for DAM drivers. The override below shows the folder path instead.
+templates.typo3/cms-filelist.1752680100 = fairway/cavok:Resources/Private/TemplateOverrides/typo3/cms-filelist
+
+# Element browser views only resolve templates inside typo3/cms-backend, so this extension
+# adds its own template root for CavokAssetBrowser/Search.html.
+templates.typo3/cms-backend.1752680101 = fairway/cavok:Resources/Private

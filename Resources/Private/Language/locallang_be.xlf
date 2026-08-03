@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+    <file source-language="en" datatype="plaintext" original="messages" date="2026-07-23T00:00:00Z" product-name="cavok">
+        <header/>
+        <body>
+            <trans-unit id="browser.noStorage">
+                <source>No Cavok storage is configured.</source>
+            </trans-unit>
+            <trans-unit id="browser.search.placeholder">
+                <source>Search all of Cavok</source>
+            </trans-unit>
+            <trans-unit id="browser.storage.label">
+                <source>Storage</source>
+            </trans-unit>
+            <trans-unit id="browser.asset.noPreview">
+                <source>no preview</source>
+            </trans-unit>
+            <trans-unit id="browser.empty.search">
+                <source>Nothing in Cavok matches your search.</source>
+            </trans-unit>
+            <trans-unit id="browser.empty.folder">
+                <source>This folder holds no assets. Pick another one on the left.</source>
+            </trans-unit>
+            <trans-unit id="browser.pagination.previous">
+                <source>Previous</source>
+            </trans-unit>
+            <trans-unit id="browser.pagination.next">
+                <source>Next</source>
+            </trans-unit>
+            <trans-unit id="browser.pagination.assets">
+                <source>Assets %s to %s</source>
+            </trans-unit>
+            <trans-unit id="browser.pagination.hits">
+                <source>Hits %s to %s</source>
+            </trans-unit>
+            <trans-unit id="browser.import.failed">
+                <source>Could not import the asset.</source>
+            </trans-unit>
+            <trans-unit id="formEngine.selectFrom">
+                <source>Select from %s</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
