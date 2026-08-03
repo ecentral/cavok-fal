@@ -28,6 +28,7 @@
                 <description>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.credentials.description</description>
                 <config>
                     <type>password</type>
+                    <hashed>0</hashed>
                     <eval>trim</eval>
                     <size>30</size>
                     <nullable>true</nullable>
