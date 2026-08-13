@@ -10,7 +10,7 @@ HEADER;
 $config = new PhpCsFixer\Config();
 $config->setRiskyAllowed(true);
 $config->getFinder()->in(__DIR__);
-$config->getFinder()->exclude(['vendor', 'var']);
+$config->getFinder()->exclude(['.Build', 'public', 'var', 'vendor']);
 $config->setRules([
     '@PSR12' => true,
     'array_syntax' => ['syntax' => 'short'],
