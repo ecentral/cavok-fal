@@ -121,18 +121,15 @@ class AssetController extends ActionController
 
         $row['tested'] = true;
         try {
-            $client = $this->cavokRepository->getClientForStorage($storage->getUid());
-            $row['connected'] = $client->isAuthorized();
-            if ($row['connected']) {
-                $folders = $this->cavokRepository->getSubFolders($storage->getUid(), CavokDriver::ROOT_FOLDER_ID);
-                $row['rootFolders'] = array_map(
-                    static fn (array $f): string => sprintf('%s (%s)', $f['name'], $f['id']),
-                    $folders
-                );
-                $row['message'] = sprintf('Login successful — %d root folder(s) visible.', count($folders));
-            } else {
-                $row['message'] = 'Login failed — check user name and password.';
-            }
+            // getClientForStorage() throws NotAuthorizedException when the login is rejected.
+            $this->cavokRepository->getClientForStorage($storage->getUid());
+            $row['connected'] = true;
+            $folders = $this->cavokRepository->getSubFolders($storage->getUid(), CavokDriver::ROOT_FOLDER_ID);
+            $row['rootFolders'] = array_map(
+                static fn (array $f): string => sprintf('%s (%s)', $f['name'], $f['id']),
+                $folders
+            );
+            $row['message'] = sprintf('Login successful — %d root folder(s) visible.', count($folders));
         } catch (\Throwable $e) {
             $row['message'] = $e->getMessage();
         }

@@ -29,13 +29,6 @@ services:
         description: 'Pre-fill the Cavok folder and file caches.'
         schedulable: true
 
-  Fairway\Cavok\Command\MetadataCommand:
-    tags:
-      - name: 'console.command'
-        command: 'cavok:metadata'
-        description: 'Re-run metadata extraction for indexed Cavok files.'
-        schedulable: true
-
   cache.cavok_folder:
     class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
     public: true

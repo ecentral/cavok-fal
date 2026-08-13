@@ -93,11 +93,8 @@ class TestConnectionCommand extends Command
         );
 
         try {
+            // getClientForStorage() throws NotAuthorizedException when the login is rejected.
             $client = $this->cavokRepository->getClientForStorage($storage->getUid());
-            if (!$client->isAuthorized()) {
-                $io->error('Login failed — check user name and password.');
-                return false;
-            }
             $io->success(sprintf('Login successful. Session ID: %s', (string)$client->getSessionId()));
 
             $folders = $this->cavokRepository->getSubFolders($storage->getUid(), CavokUtility::ROOT_FOLDER_ID);

@@ -249,7 +249,7 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
 
     public function getFileForLocalProcessing(string $fileIdentifier, bool $writable = true): string
     {
-        // $writable ignored: a remote asset copy is never written back; the premium driver uploads explicitly.
+        // $writable ignored: a remote asset copy is never written back.
         return $this->repository()->getFileForLocalProcessing($this->storageUid(), $this->idOf($fileIdentifier));
     }
 
@@ -450,7 +450,7 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
         return count($this->getFoldersInFolder($folderIdentifier, 0, 0, $recursive, $folderNameFilterCallbacks));
     }
 
-    // Write operations (premium only): all throw in the basic driver.
+    // This driver is read-only: every write operation FAL requires is answered with an exception.
     public function createFolder(string $newFolderName, string $parentFolderIdentifier = '', bool $recursive = false): string
     {
         throw $this->readOnly(__FUNCTION__);

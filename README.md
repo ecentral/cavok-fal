@@ -4,8 +4,8 @@ Mounts a [Cavok](https://www.cavok.pro/) DAM (Peak-14) as a native file storage
 in TYPO3 v13. Editors browse the DAM in the file list and use its assets like any
 other file — no copies, no import step.
 
-This is the **basic** extension: read-only. Install `fairway/cavok-premium` for
-rename / move / delete.
+This is the **basic** extension: browsing, downloading and rendering only, no
+writes and no metadata extraction. Those live in `fairway/cavok-premium`.
 
 - Composer: `fairway/cavok` · extension key `cavok`
 - Requires: TYPO3 ^13.4, PHP ^8.2, `fairway/cavok-api`
@@ -28,7 +28,7 @@ Then three settings on the storage record that are **not optional**:
 | --- | --- | --- |
 | **Processing folder** | `1:/_processed_/` | Without it FAL tries to create `_processed_` **inside Cavok**, and every thumbnail fails. |
 | **Publicly accessible** | ☐ off | Cavok's asset URLs embed the API session id and expire. TYPO3 serves the files instead. |
-| **Writable** | ☐ off (basic) / ☑ on (premium) | |
+| **Writable** | ☐ off | The driver has no write operations; leaving it on only produces buttons that fail on click. |
 
 The status plugin (below) flags the first two if they are wrong.
 
@@ -59,10 +59,6 @@ so editors never wait:
 
     ddev typo3 cavok:warmup
 
-Writes flush the cache for that storage — necessary because Cavok applies changes
-asynchronously and a read straight after a write would otherwise serve the
-pre-change snapshot.
-
 ## Frontend status output
 
 Content element **"Cavok: Status / API connection"** renders the configured
@@ -74,21 +70,17 @@ driver only ever reads the storage configuration, so a credential set in
 TypoScript would silently apply to the plugin while the driver itself stayed
 unauthenticated.
 
-## What the API supports
+## What this extension does
 
-| Operation | Basic | Premium |
-| --- | --- | --- |
-| Browse folders, list assets, read metadata | ✅ | ✅ |
-| Download, process, thumbnails | ✅ | ✅ |
-| Create + delete folders | ❌ | ✅ |
-| Rename + move assets | ❌ | ✅ |
-| Delete assets | ❌ | ✅ |
-| **Upload assets** | ❌ | ❌ — no such endpoint in the Cavok API |
-| **Copy assets** | ❌ | ❌ — the action exists but is not granted |
-| **Rename folders** | ❌ | ❌ — no endpoint |
+- Browse folders and list assets
+- Download, process and render assets (thumbnails, `f:image`, cropping)
+- Search assets from the element browser
 
-The last three are Cavok limitations, not ours. See
-`fairway-cavok-api/Documentation/API-NOTES.md` for the evidence.
+Everything else — renaming, moving and deleting assets, creating and deleting
+folders, and filling `sys_file_metadata` from the DAM — is part of
+`fairway/cavok-premium`. Uploading, replacing and copying assets and renaming
+folders are not possible at all: the Cavok REST API has no endpoint for them
+(see `fairway-cavok-api/Documentation/API-NOTES.md`).
 
 ## Architecture
 

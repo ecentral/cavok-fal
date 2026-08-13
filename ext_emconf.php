@@ -17,7 +17,6 @@ $EM_CONF['cavok'] = [
     'constraints' => [
         'depends' => [
             'typo3' => '13.4.0-14.99.99',
-            'filemetadata' => '13.4.0-13.4.99',
         ],
     ],
     'state' => 'beta',

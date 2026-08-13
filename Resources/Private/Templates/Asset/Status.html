@@ -73,17 +73,6 @@
                     </f:for>
                 </div>
             </f:for>
-
-            <f:if condition="{metadataMapping}">
-                <div class="cavok-status">
-                    <h3>Metadata mapping</h3>
-                    <dl>
-                        <f:for each="{metadataMapping}" as="falField" key="metaId">
-                            <dt>metaID {metaId}</dt><dd>{falField}</dd>
-                        </f:for>
-                    </dl>
-                </div>
-            </f:if>
         </f:then>
         <f:else>
             <div class="cavok-status">

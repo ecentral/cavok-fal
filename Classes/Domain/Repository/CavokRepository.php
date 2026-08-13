@@ -107,13 +107,14 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     }
 
     /**
-     * Run an API call, re-authorizing once on rejection — Cavok gives no expiry hint. Every read goes through here.
+     * Run an API call, re-authorizing once on rejection — Cavok gives no expiry hint. Every read goes
+     * through here; public so the premium extension's repositories share the same session handling.
      *
      * @template T
      * @param callable(CavokClient): T $operation
      * @return T
      */
-    private function withClient(int $storageUid, callable $operation): mixed
+    public function withClient(int $storageUid, callable $operation): mixed
     {
         $client = $this->getClientForStorage($storageUid);
         try {
@@ -127,10 +128,13 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
 
     private function login(CavokClient $client, int $storageUid): void
     {
-        if (!$client->authorize()) {
+        try {
+            $client->authorize();
+        } catch (NotAuthorizedException $e) {
             throw new NotAuthorizedException(
                 sprintf('Cavok login failed for storage %d — check user name and password.', $storageUid),
-                1752671000
+                1752671000,
+                $e
             );
         }
         $this->storeSession($storageUid, (string)$client->getSessionId());
@@ -384,101 +388,6 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
 
         $this->fileCache->set($cacheKey, $files, [$this->getCacheTag($storageUid)]);
         return $files;
-    }
-
-    /**
-     * DAM metadata for one asset, mapped onto sys_file_metadata roles (dimensions left to the core indexer).
-     * Title falls back to the file name; other roles are filled only by name match ({@see metadataRoles()}).
-     *
-     * @return array<string, string>
-     */
-    public function getAssetMetadata(int $storageUid, string $assetId): array
-    {
-        $result = [];
-
-        $file = $this->getFile($storageUid, $assetId);
-        if ($file !== null && (string)$file['name'] !== '') {
-            $result['title'] = (string)$file['name'];
-        }
-
-        try {
-            $values = $this->withClient(
-                $storageUid,
-                static function (CavokClient $c) use ($assetId): array {
-                    return $c->asset()->flattenMetadata($c->asset()->getOwnMetadata($assetId));
-                }
-            );
-        } catch (\Throwable) {
-            // Metadata is a nice-to-have; never fail indexing over it.
-            return $result;
-        }
-
-        foreach ($this->metadataRoles($storageUid) as $metaId => $role) {
-            $value = trim((string)($values[$metaId] ?? ''));
-            if ($value !== '') {
-                $result[$role] = $value;
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Map Cavok metadata field ids onto sys_file_metadata roles by name, since ids differ per install.
-     *
-     * @return array<string, string> metaID => role
-     */
-    private function metadataRoles(int $storageUid): array
-    {
-        $cacheKey = $this->cacheKey('metaroles', $storageUid, 'configMetadataList');
-        $cached = $this->fileCache->get($cacheKey);
-        if (is_array($cached)) {
-            /** @var array<string, string> $cached */
-            return $cached;
-        }
-
-        $languageId = (int)($this->getConfiguration($storageUid)['languageId'] ?? 1);
-
-        try {
-            $list = $this->withClient(
-                $storageUid,
-                static fn (CavokClient $c): array => $c->decode(
-                    $c->request('GET', 'configMetadataList?langID=' . $languageId)
-                )
-            );
-        } catch (\Throwable) {
-            return [];
-        }
-
-        $keywords = [
-            'title' => ['titel', 'title'],
-            'description' => ['beschreib', 'description', 'caption', 'bildunterschrift'],
-            'creator' => ['urheber', 'creator', 'fotograf', 'photograph', 'copyright'],
-            'alternative' => ['alternativ', 'alt-text', 'alttext'],
-        ];
-
-        $map = [];
-        foreach ($list as $field) {
-            if (!is_array($field)) {
-                continue;
-            }
-            $id = (string)($field['metaID'] ?? $field['id'] ?? '');
-            $name = strtolower((string)($field['name'] ?? $field['label'] ?? ''));
-            if ($id === '' || $name === '') {
-                continue;
-            }
-            foreach ($keywords as $role => $needles) {
-                foreach ($needles as $needle) {
-                    if (str_contains($name, $needle)) {
-                        $map[$id] = $role;
-                        continue 3;
-                    }
-                }
-            }
-        }
-
-        $this->fileCache->set($cacheKey, $map, [$this->getCacheTag($storageUid)]);
-        return $map;
     }
 
     /** Assets shown per page in the element browser. */

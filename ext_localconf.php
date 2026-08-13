@@ -11,11 +11,8 @@ declare(strict_types=1);
 
 use Fairway\Cavok\Controller\AssetController;
 use Fairway\Cavok\Resource\Driver\CavokDriver;
-use Fairway\Cavok\Resource\Metadata\Extractor;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
-use TYPO3\CMS\Core\Resource\Index\ExtractorRegistry;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') or die();
@@ -28,9 +25,6 @@ defined('TYPO3') or die();
         'flexFormDS' => 'FILE:EXT:cavok/Configuration/FlexForm/CavokDriver.xml',
         'label' => 'Cavok DAM',
     ];
-
-    // Enrich sys_file_metadata with the DAM's title/description/creator.
-    GeneralUtility::makeInstance(ExtractorRegistry::class)->registerExtractionService(Extractor::class);
 
     // Hook the "Cavok" open button into the FormEngine file selectors.
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects'][\TYPO3\CMS\Backend\Form\Container\FilesControlContainer::class] = [
