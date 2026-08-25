@@ -2,7 +2,7 @@
 apiUrl =
 # cat=basic/enable/020; type=string; label=Username: Cavok API user, used when a storage leaves its own field empty
 apiUsername =
-# cat=basic/enable/030; type=string; label=Password: Cavok API password; accepts %env(CAVOK_PASSWORD)% so the secret can live in the environment
+# cat=basic/enable/030; type=password; label=Password: Cavok API password; accepts %env(CAVOK_PASSWORD)% so the secret can live in the environment
 apiPassword =
 # cat=basic/enable/040; type=string; label=Language ID: Cavok language id for metadata, 1 = default
 languageId = 1
