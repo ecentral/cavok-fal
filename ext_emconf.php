@@ -24,4 +24,5 @@ $EM_CONF['cavok'] = [
     'author' => 'Mohamad Omeirat',
     'author_email' => 'm.omeirat@ecentral.de',
     'author_company' => 'eCentral GmbH',
+    'homepage' => 'https://ecentral.de/fairway-dam-typo3',
 ];
