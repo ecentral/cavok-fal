@@ -27,9 +27,10 @@ class CavokAssetBrowserController
 {
     public function importFile(ServerRequestInterface $request): ResponseInterface
     {
-        $parameters = $request->getParsedBody() ?: $request->getQueryParams();
-        $identifier = (string)($parameters['identifier'] ?? '');
-        $storageUid = (int)($parameters['storageUid'] ?? 0);
+        $parsedBody = $request->getParsedBody();
+        $parameters = is_array($parsedBody) && $parsedBody !== [] ? $parsedBody : $request->getQueryParams();
+        $identifier = CavokUtility::toString($parameters['identifier'] ?? '');
+        $storageUid = CavokUtility::toInt($parameters['storageUid'] ?? 0);
 
         if ($identifier === '' || !CavokUtility::isAsset($identifier)) {
             return new JsonResponse(['error' => 'No valid Cavok asset identifier given.'], 400);

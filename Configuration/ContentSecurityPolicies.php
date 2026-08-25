@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use Fairway\Cavok\Configuration\ExtensionConfig;
 use Fairway\Cavok\Resource\Driver\CavokDriver;
+use Fairway\Cavok\Utility\CavokUtility;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\Directive;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\Mutation;
@@ -29,7 +30,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 $sources = (static function (): array {
     $baseUrls = [];
 
-    $globalUrl = trim((string)(ExtensionConfig::all()['apiUrl'] ?? ''));
+    $globalUrl = trim(CavokUtility::toString(ExtensionConfig::all()['apiUrl'] ?? ''));
     if ($globalUrl !== '') {
         $baseUrls[] = $globalUrl;
     }

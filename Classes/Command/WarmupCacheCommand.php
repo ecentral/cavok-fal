@@ -52,7 +52,7 @@ class WarmupCacheCommand extends Command
 
         $storageUid = $input->getArgument('storage');
         $storages = $storageUid !== null
-            ? array_filter([$this->storageRepository->findByUid((int)$storageUid)])
+            ? array_filter([$this->storageRepository->findByUid(CavokUtility::toInt($storageUid))])
             : $this->storageRepository->findByStorageType(CavokDriver::DRIVER_NAME);
 
         if ($storages === []) {

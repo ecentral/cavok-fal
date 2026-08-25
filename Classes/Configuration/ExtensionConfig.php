@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Fairway\Cavok\Configuration;
 
+use Fairway\Cavok\Utility\CavokUtility;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -52,8 +53,8 @@ final class ExtensionConfig
         $merged = $flexForm;
 
         foreach (self::INHERITABLE as $field) {
-            $flexValue = trim((string)($flexForm[$field] ?? ''));
-            $default = trim((string)($defaults[$field] ?? ''));
+            $flexValue = trim(CavokUtility::toString($flexForm[$field] ?? ''));
+            $default = trim(CavokUtility::toString($defaults[$field] ?? ''));
             if ($flexValue === '' && $default !== '') {
                 $merged[$field] = $defaults[$field];
             }
@@ -64,13 +65,13 @@ final class ExtensionConfig
 
     public static function pageSize(): int
     {
-        $value = (int)(self::all()['pageSize'] ?? 0);
+        $value = CavokUtility::toInt(self::all()['pageSize'] ?? 0);
         return $value > 0 ? $value : 50;
     }
 
     public static function browserFolderDepth(): int
     {
-        $value = (int)(self::all()['browserFolderDepth'] ?? 0);
+        $value = CavokUtility::toInt(self::all()['browserFolderDepth'] ?? 0);
         return $value > 0 ? $value : 4;
     }
 }

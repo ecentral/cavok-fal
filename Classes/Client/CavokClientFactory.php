@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Fairway\Cavok\Client;
 
 use Fairway\Cavok\Exception\CavokConfigurationException;
+use Fairway\Cavok\Utility\CavokUtility;
 use Fairway\CavokApi\CavokClient;
 use Fairway\CavokApi\CavokClientOptions;
 use Fairway\CavokApi\Exception\ConfigurationException;
@@ -34,11 +35,11 @@ class CavokClientFactory implements LoggerAwareInterface
     {
         try {
             $options = new CavokClientOptions(
-                apiUrl: $this->resolveValue((string)($configuration['apiUrl'] ?? '')),
-                username: $this->resolveValue((string)($configuration['apiUsername'] ?? '')),
-                password: $this->resolveValue((string)($configuration['apiPassword'] ?? '')),
-                languageId: max(1, (int)($configuration['languageId'] ?? 1)),
-                timeout: (float)($configuration['timeout'] ?? 30.0),
+                apiUrl: $this->resolveValue(CavokUtility::toString($configuration['apiUrl'] ?? '')),
+                username: $this->resolveValue(CavokUtility::toString($configuration['apiUsername'] ?? '')),
+                password: $this->resolveValue(CavokUtility::toString($configuration['apiPassword'] ?? '')),
+                languageId: max(1, CavokUtility::toInt($configuration['languageId'] ?? CavokClientOptions::DEFAULT_LANGUAGE_ID, CavokClientOptions::DEFAULT_LANGUAGE_ID)),
+                timeout: CavokUtility::toFloat($configuration['timeout'] ?? CavokClientOptions::DEFAULT_TIMEOUT, CavokClientOptions::DEFAULT_TIMEOUT),
             );
         } catch (ConfigurationException $e) {
             // Re-wrap so callers inside TYPO3 only deal with our exception tree.

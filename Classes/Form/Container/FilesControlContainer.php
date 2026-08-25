@@ -13,6 +13,7 @@ namespace Fairway\Cavok\Form\Container;
 
 use Fairway\Cavok\Browser\CavokAssetBrowser;
 use Fairway\Cavok\Resource\Driver\CavokDriver;
+use Fairway\Cavok\Utility\CavokUtility;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Backend\Form\Container\FilesControlContainer as CoreFilesControlContainer;
 use TYPO3\CMS\Backend\Form\InlineStackProcessor;
@@ -56,6 +57,9 @@ class FilesControlContainer extends CoreFilesControlContainer
     }
 
     /**
+     * v13 passes (array $inlineConfiguration, FileExtensionFilter), v14 (array $inlineStructure,
+     * array $inlineConfiguration, FileExtensionFilter) — untyped variadic so one class fits both.
+     *
      * @param mixed ...$arguments
      *
      * @return array<int, string>
@@ -64,8 +68,8 @@ class FilesControlContainer extends CoreFilesControlContainer
     {
         $selectors = parent::getFileSelectors(...$arguments);
 
-        $inlineStructure = count($arguments) >= 3 ? $arguments[0] : null;
-        $inlineConfiguration = count($arguments) >= 3 ? $arguments[1] : ($arguments[0] ?? []);
+        $inlineStructure = count($arguments) >= 3 && is_array($arguments[0]) ? $arguments[0] : null;
+        $inlineConfiguration = count($arguments) >= 3 ? ($arguments[1] ?? null) : ($arguments[0] ?? null);
 
         if (!is_array($inlineConfiguration)) {
             return $selectors;
@@ -103,7 +107,7 @@ class FilesControlContainer extends CoreFilesControlContainer
         int $storageUid,
         string $storageName,
     ): string {
-        $allowed = (string)($inlineConfiguration['allowed'] ?? '');
+        $allowed = CavokUtility::toString($inlineConfiguration['allowed'] ?? '');
         $objectPrefix = $this->domObjectIdPrefix($inlineStructure) . '-' . self::FILE_REFERENCE_TABLE;
         $browserParams = '|||' . $allowed . '|' . $objectPrefix . '|' . $storageUid;
         $title = sprintf(

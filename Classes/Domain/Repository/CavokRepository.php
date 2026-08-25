@@ -29,6 +29,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /**
  * Sits between the FAL driver and the Cavok API: owns client lifecycle, caching and payload
  * normalization. A singleton keyed by storage uid, since several Cavok storages may be configured.
+ *
+ * @phpstan-type CavokFolder array{id: string, name: string, parentId: string, path: string, isEmpty: bool}
+ * @phpstan-type CavokFile array{id: string, name: string, extension: string, folderId: string, path: string, mtime: int, ctime: int, size: int, thumbnailUrl: string, categoryIds: list<string>}
  */
 class CavokRepository implements SingletonInterface, LoggerAwareInterface
 {
@@ -142,7 +145,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
 
     private function readStoredSession(int $storageUid): ?string
     {
-        $validUntil = (int)$this->registry->get(self::REGISTRY_NAMESPACE, $this->sessionValidKey($storageUid), 0);
+        $validUntil = CavokUtility::toInt($this->registry->get(self::REGISTRY_NAMESPACE, $this->sessionValidKey($storageUid), 0));
         if ($validUntil < time()) {
             return null;
         }
@@ -205,7 +208,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     /**
      * Sub folders of a folder, normalized.
      *
-     * @return array<int, array{id: string, name: string, parentId: string, path: string, isEmpty: bool}>
+     * @return array<int, CavokFolder>
      */
     public function getSubFolders(int $storageUid, string $folderId): array
     {
@@ -239,7 +242,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     /**
      * Details of one folder.
      *
-     * @return array{id: string, name: string, parentId: string, path: string, isEmpty: bool}|null
+     * @return CavokFolder|null
      */
     public function getFolder(int $storageUid, string $folderId): ?array
     {
@@ -256,7 +259,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         $cacheKey = $this->cacheKey('dir', $storageUid, $folderId);
         $cached = $this->folderCache->get($cacheKey);
         if (is_array($cached)) {
-            /** @var array{id: string, name: string, parentId: string, path: string, isEmpty: bool} $cached */
+            /** @var CavokFolder $cached */
             return $cached;
         }
         if ($cached === false && $this->folderCache->has($cacheKey)) {
@@ -285,7 +288,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
 
     /**
      * @param array<mixed> $dir raw TreeDir
-     * @return array{id: string, name: string, parentId: string, path: string, isEmpty: bool}|null
+     * @return CavokFolder|null
      */
     private function normalizeFolder(array $dir): ?array
     {
@@ -293,10 +296,10 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
             return null;
         }
         return [
-            'id' => (string)$dir['dirID'],
-            'name' => (string)($dir['dirName'] ?? ''),
-            'parentId' => (string)($dir['parentID'] ?? '0'),
-            'path' => (string)($dir['unixPath'] ?? ''),
+            'id' => CavokUtility::toString($dir['dirID']),
+            'name' => CavokUtility::toString($dir['dirName'] ?? ''),
+            'parentId' => CavokUtility::toString($dir['parentID'] ?? '0', '0'),
+            'path' => CavokUtility::toString($dir['unixPath'] ?? ''),
             'isEmpty' => (bool)($dir['isEmpty'] ?? false),
         ];
     }
@@ -304,14 +307,14 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     /** The Cavok directory id the storage root maps to; 0 is Cavok's "list top level" pseudo id, used when no root is configured. */
     public function getRootDirectoryId(int $storageUid): string
     {
-        $configured = trim((string)($this->getConfiguration($storageUid)['rootFolder'] ?? ''));
+        $configured = trim(CavokUtility::toString($this->getConfiguration($storageUid)['rootFolder'] ?? ''));
         return $configured !== '' ? $configured : '0';
     }
 
     /**
      * All assets of a folder, normalized. One API round trip per page.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, CavokFile>
      */
     public function getFilesInFolder(int $storageUid, string $folderId, bool $recursive = false): array
     {
@@ -355,7 +358,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
      * Full-text search across the instance, normalized and paged. Fetches one extra asset so the
      * browser can tell whether a next page exists, keeping paging identical to a folder listing.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, CavokFile>
      */
     public function searchAssets(int $storageUid, string $text, int $page, int $pageSize): array
     {
@@ -405,13 +408,14 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     /**
      * Details of a single asset.
      *
-     * @return array<string, mixed>|null
+     * @return CavokFile|null
      */
     public function getFile(int $storageUid, string $assetId): ?array
     {
         $cacheKey = $this->cacheKey('file', $storageUid, $assetId);
         $cached = $this->fileCache->get($cacheKey);
         if (is_array($cached)) {
+            /** @var CavokFile $cached */
             return $cached;
         }
         if ($cached === false && $this->fileCache->has($cacheKey)) {
@@ -429,7 +433,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     }
 
     /**
-     * @param array<string, mixed> $file
+     * @param CavokFile $file
      */
     public function setFileDetails(int $storageUid, string $assetId, array $file): void
     {
@@ -444,7 +448,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
      * Turn a raw TreeData into the shape the driver consumes.
      *
      * @param array<mixed> $asset
-     * @return array<string, mixed>|null
+     * @return CavokFile|null
      */
     private function normalizeFile(array $asset): ?array
     {
@@ -453,21 +457,26 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
             return null;
         }
 
-        $name = (string)($base['name'] ?? '');
+        $name = CavokUtility::toString($base['name'] ?? '');
         $metadata = $this->collectSystemMetadata($asset);
+        $icon = is_array($asset['icon'] ?? null) ? $asset['icon'] : [];
+        $categoryIds = [];
+        foreach ((array)($asset['categoryIDs'] ?? []) as $categoryId) {
+            $categoryIds[] = CavokUtility::toString($categoryId);
+        }
 
         return [
-            'id' => (string)$base['id'],
+            'id' => CavokUtility::toString($base['id']),
             'name' => $name,
-            'extension' => (string)($base['ext'] ?? pathinfo($name, PATHINFO_EXTENSION)),
-            'folderId' => (string)($base['dirID'] ?? ''),
-            'path' => (string)($base['unixPath'] ?? ''),
+            'extension' => CavokUtility::toString($base['ext'] ?? pathinfo($name, PATHINFO_EXTENSION)),
+            'folderId' => CavokUtility::toString($base['dirID'] ?? ''),
+            'path' => CavokUtility::toString($base['unixPath'] ?? ''),
             // base.lmt is the filesystem mtime, always present — no metadata lookup needed.
-            'mtime' => (int)($base['lmt'] ?? $base['lastChange'] ?? 0),
-            'ctime' => (int)($base['lastChange'] ?? $base['lmt'] ?? 0),
+            'mtime' => CavokUtility::toInt($base['lmt'] ?? $base['lastChange'] ?? 0),
+            'ctime' => CavokUtility::toInt($base['lastChange'] ?? $base['lmt'] ?? 0),
             'size' => $metadata['size'] ?? 0,
-            'thumbnailUrl' => (string)($asset['icon']['thumbnailURL'] ?? ''),
-            'categoryIds' => array_map('strval', (array)($asset['categoryIDs'] ?? [])),
+            'thumbnailUrl' => CavokUtility::toString($icon['thumbnailURL'] ?? ''),
+            'categoryIds' => $categoryIds,
         ];
     }
 

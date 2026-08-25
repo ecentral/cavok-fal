@@ -24,6 +24,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /**
  * Mounts a Cavok DAM as a read-only FAL storage; premium XClasses this and adds WRITABLE.
  * Identifiers are opaque `scheme<>id` strings ({@see CavokUtility}); remote work lives in {@see CavokRepository}.
+ *
+ * @phpstan-import-type CavokFile from CavokRepository
  */
 class CavokDriver extends AbstractHierarchicalFilesystemDriver
 {
@@ -50,8 +52,8 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
         $this->configuration = ExtensionConfig::mergeStorageConfiguration($this->configuration);
 
         $this->validConfiguration = $this->storageUid > 0
-            && trim((string)($this->configuration['apiUrl'] ?? '')) !== ''
-            && trim((string)($this->configuration['apiUsername'] ?? '')) !== '';
+            && trim(CavokUtility::toString($this->configuration['apiUrl'] ?? '')) !== ''
+            && trim(CavokUtility::toString($this->configuration['apiUsername'] ?? '')) !== '';
     }
 
     public function initialize(): void
@@ -143,7 +145,7 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
 
         // A Cavok asset lives in exactly one directory, so its parent is unambiguous.
         $file = $this->repository()->getFile($this->storageUid(), $id);
-        if ($file === null || ($file['folderId'] ?? '') === '') {
+        if ($file === null || $file['folderId'] === '') {
             return $this->getRootLevelFolder();
         }
         return $this->mapDirectoryToIdentifier((string)$file['folderId']);
@@ -283,7 +285,7 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
         }
 
         $name = (string)$file['name'];
-        $folderIdentifier = ($file['folderId'] ?? '') !== ''
+        $folderIdentifier = $file['folderId'] !== ''
             ? $this->mapDirectoryToIdentifier((string)$file['folderId'])
             : $this->getRootLevelFolder();
 
@@ -580,8 +582,8 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
     }
 
     /**
-     * @param array<int, array<string, mixed>> $files
-     * @return array<int, array<string, mixed>>
+     * @param array<int, CavokFile> $files
+     * @return array<int, CavokFile>
      */
     private function sortFiles(array $files, string $sort, bool $sortRev): array
     {

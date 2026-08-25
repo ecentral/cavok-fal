@@ -73,7 +73,7 @@ class TestConnectionCommand extends Command
     {
         $storageUid = $input->getArgument('storage');
         if ($storageUid !== null) {
-            $storage = $this->storageRepository->findByUid((int)$storageUid);
+            $storage = $this->storageRepository->findByUid(CavokUtility::toInt($storageUid));
             return $storage !== null ? [$storage] : [];
         }
         return $this->storageRepository->findByStorageType(CavokDriver::DRIVER_NAME);

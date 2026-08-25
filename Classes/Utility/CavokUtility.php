@@ -94,4 +94,36 @@ final class CavokUtility
     {
         return self::buildCombinedIdentifier(self::SCHEME_ASSET, $assetId);
     }
+
+    /** Scalar-safe string cast for values coming from configuration arrays and API payloads. */
+    public static function toString(mixed $value, string $default = ''): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+        if (is_int($value) || is_float($value) || is_bool($value) || $value instanceof \Stringable) {
+            return (string)$value;
+        }
+
+        return $default;
+    }
+
+    /** Scalar-safe int cast; non-numeric input yields the default. */
+    public static function toInt(mixed $value, int $default = 0): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+        if (is_bool($value)) {
+            return (int)$value;
+        }
+
+        return is_numeric($value) ? (int)$value : $default;
+    }
+
+    /** Scalar-safe float cast; non-numeric input yields the default. */
+    public static function toFloat(mixed $value, float $default = 0.0): float
+    {
+        return is_numeric($value) ? (float)$value : $default;
+    }
 }

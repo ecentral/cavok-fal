@@ -23,6 +23,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Browses Cavok folders and assets straight from the DAM. Selecting an asset indexes it and hands the sys_file uid to FormEngine.
+ *
+ * @phpstan-import-type CavokFile from CavokRepository
  */
 class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowserInterface
 {
@@ -200,7 +202,7 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
                 continue;
             }
 
-            $thumbnail = (string)($asset['thumbnailUrl'] ?? '');
+            $thumbnail = $asset['thumbnailUrl'];
             $items[] = [
                 'identifier' => CavokUtility::buildAssetIdentifier((string)$asset['id']),
                 'name' => $name,

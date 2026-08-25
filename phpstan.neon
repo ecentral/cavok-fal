@@ -31,3 +31,9 @@ parameters:
     -
       identifier: method.notFound
       path: Classes/Form/Container/FilesControlContainer.php
+    # getFileSelectors() forwards its untyped variadic arguments to the parent, whose signature
+    # differs between v13 and v14 (see the method docblock); PHPStan sees "mixed" where the
+    # parent expects array. The values are exactly what TYPO3 handed in.
+    -
+      identifier: argument.type
+      path: Classes/Form/Container/FilesControlContainer.php
