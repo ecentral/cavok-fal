@@ -1,0 +1,170 @@
+.cavok-container {
+    display: flex;
+    height: 100%;
+}
+
+.cavok-sidebar {
+    width: 260px;
+    flex: 0 0 260px;
+    border-right: 1px solid var(--typo3-component-border-color, #ccc);
+    overflow-y: auto;
+    max-height: calc(100vh - 150px);
+}
+
+.cavok-storage-select {
+    padding: 10px 10px 0;
+}
+
+.cavok-storage-select label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .7;
+    margin-bottom: 3px;
+}
+
+.cavok-search {
+    padding: 10px;
+    border-bottom: 1px solid var(--typo3-component-border-color, #ccc);
+}
+
+.cavok-tree-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 12px;
+}
+
+.cavok-sidebar > .cavok-tree-list {
+    padding: 8px 0;
+}
+
+.cavok-folder {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    color: inherit;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+}
+
+.cavok-folder:hover {
+    background: var(--typo3-component-hover-bg, rgba(0, 0, 0, .05));
+    color: inherit;
+    text-decoration: none;
+}
+
+.cavok-folder.active {
+    border-left-color: var(--typo3-component-primary-color, #0078e6);
+    background: var(--typo3-component-hover-bg, rgba(0, 120, 230, .1));
+    font-weight: 600;
+}
+
+.cavok-folder-name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cavok-main {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.cavok-asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.cavok-asset-item {
+    border: 1px solid var(--typo3-component-border-color, #eee);
+    border-radius: 4px;
+    padding: 5px;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.cavok-asset-item:hover {
+    border-color: var(--typo3-component-primary-color, #999);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+}
+
+.cavok-asset-item.is-loading {
+    opacity: .5;
+    pointer-events: none;
+}
+
+.asset-preview-container {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--typo3-component-hover-bg, #f5f5f5);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.asset-preview {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.asset-type-icon {
+    font-size: 11px;
+    opacity: .6;
+}
+
+.asset-name {
+    font-size: 12px;
+    margin-top: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.asset-meta {
+    font-size: 11px;
+    opacity: .6;
+}
+
+.no-assets-message {
+    padding: 20px;
+    opacity: .7;
+}
+
+.cavok-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 0 4px;
+}
+
+.cavok-pagination .cavok-page {
+    padding: 3px 10px;
+    border: 1px solid var(--typo3-component-border-color, #ccc);
+    border-radius: 3px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.cavok-pagination a.cavok-page:hover {
+    background: var(--typo3-component-hover-bg, rgba(0, 0, 0, .05));
+    color: inherit;
+    text-decoration: none;
+}
+
+.cavok-pagination .cavok-page.disabled {
+    opacity: .4;
+}
+
+.cavok-pagination-info {
+    font-size: 12px;
+    opacity: .7;
+}

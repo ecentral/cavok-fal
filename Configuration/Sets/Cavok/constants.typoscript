@@ -1,0 +1,21 @@
+plugin.tx_cavok {
+    settings {
+        # cat=cavok/output/010; type=int+; label=Storage UID: Which "Cavok DAM" file storage the status plugin reports on. 0 = all Cavok storages.
+        storageUid = 0
+
+        # cat=cavok/output/020; type=int+; label=Language ID: Cavok language used for metadata requests.
+        languageId = 1
+
+        # cat=cavok/output/030; type=boolean; label=Connection test: Log in against the Cavok API and print the result. Costs one round trip per request.
+        showConnectionTest = 1
+
+        # cat=cavok/output/040; type=boolean; label=Show configuration: Print API URL and user name. Development only.
+        showConfiguration = 1
+    }
+}
+
+# Connection settings (URL, user, password) intentionally live on the
+# sys_file_storage record, not here: the FAL driver only ever reads the storage
+# configuration, so a credential set in TypoScript would silently apply to this
+# plugin while the driver itself stayed unauthenticated. Use %env() in the
+# storage record to keep the password out of the database.

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the "cavok" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE file that was distributed with this source code.
+ */
+
+use Fairway\Cavok\Controller\AssetController;
+use Fairway\Cavok\Resource\Driver\CavokDriver;
+use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
+use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
+use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
+
+defined('TYPO3') or die();
+
+(static function (): void {
+    // Register the Cavok FAL driver.
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['fal']['registeredDrivers'][CavokDriver::DRIVER_NAME] = [
+        'class' => CavokDriver::class,
+        'shortName' => CavokDriver::DRIVER_NAME,
+        'flexFormDS' => 'FILE:EXT:cavok/Configuration/FlexForm/CavokDriver.xml',
+        'label' => 'Cavok DAM',
+    ];
+
+    // Hook the "Cavok" open button into the FormEngine file selectors.
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects'][\TYPO3\CMS\Backend\Form\Container\FilesControlContainer::class] = [
+        'className' => \Fairway\Cavok\Form\Container\FilesControlContainer::class,
+    ];
+
+    // Status plugin (frontend output).
+    ExtensionUtility::configurePlugin(
+        'Cavok',
+        'Status',
+        [AssetController::class => 'status'],
+        [AssetController::class => 'status'],
+        ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+    );
+
+    // Folder and file information caches. Every Cavok round trip is a remote
+    // call, so the driver leans on these heavily.
+    foreach (['cavok_folder', 'cavok_file'] as $cacheIdentifier) {
+        if (is_array($GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations'][$cacheIdentifier] ?? null)) {
+            continue;
+        }
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations'][$cacheIdentifier] = [
+            'backend' => Typo3DatabaseBackend::class,
+            'frontend' => VariableFrontend::class,
+            'groups' => ['system', 'cavok'],
+            'options' => ['defaultLifetime' => 3600],
+        ];
+    }
+})();

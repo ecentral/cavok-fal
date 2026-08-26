@@ -1,0 +1,24 @@
+# Minimal page rendering for the Cavok development instance.
+#
+# This set exists so the demo has something to show without pulling in a full
+# site package. It is NOT part of the shippable integration — a real project
+# renders content through its own site package and only depends on the
+# "fairway/cavok" set.
+
+page = PAGE
+page {
+    10 = TEXT
+    10.value = Cavok DAM — TYPO3 v13 integration
+    10.wrap = <h1>|</h1>
+
+    # styles.content.get is gone in v13 — address the column explicitly.
+    20 = CONTENT
+    20 {
+        table = tt_content
+        select {
+            orderBy = sorting
+            where = {#colPos}=0
+            where.insertData = 1
+        }
+    }
+}

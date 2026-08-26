@@ -1,0 +1,25 @@
+plugin.tx_cavok {
+    view {
+        templateRootPaths.0 = EXT:cavok/Resources/Private/Templates/
+        partialRootPaths.0 = EXT:cavok/Resources/Private/Partials/
+        layoutRootPaths.0 = EXT:cavok/Resources/Private/Layouts/
+    }
+
+    settings {
+        storageUid = {$plugin.tx_cavok.settings.storageUid}
+        languageId = {$plugin.tx_cavok.settings.languageId}
+        showConnectionTest = {$plugin.tx_cavok.settings.showConnectionTest}
+        showConfiguration = {$plugin.tx_cavok.settings.showConfiguration}
+    }
+}
+
+# Uncached status output, usable anywhere via "lib.cavokStatus".
+lib.cavokStatus = USER_INT
+lib.cavokStatus {
+    userFunc = TYPO3\CMS\Extbase\Core\Bootstrap->run
+    extensionName = Cavok
+    pluginName = Status
+    vendorName = Fairway
+    settings < plugin.tx_cavok.settings
+    view < plugin.tx_cavok.view
+}

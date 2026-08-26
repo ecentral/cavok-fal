@@ -1,0 +1,124 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:variable name="ll">LLL:EXT:cavok/Resources/Private/Language/locallang_be.xlf:</f:variable>
+
+<div class="element-browser-panel element-browser-main">
+    <div class="element-browser-main-content">
+
+        <f:if condition="{error}">
+            <div class="callout callout-warning m-3">
+                <div class="callout-body">{error}</div>
+            </div>
+        </f:if>
+
+        <f:if condition="{storage}">
+            <div class="cavok-container">
+                <div class="cavok-sidebar">
+                    <f:if condition="{showStorageSelector}">
+                        <div class="cavok-storage-select">
+                            <label for="cavok-storage">
+                                <f:translate key="{ll}browser.storage.label" />
+                            </label>
+                            <select id="cavok-storage" class="form-select form-select-sm cavok-storage">
+                                <f:for each="{storages}" as="item">
+                                    <option value="{item.uid}"
+                                            <f:if condition="{item.uid} == {storage.uid}">selected="selected"</f:if>>
+                                        {item.name}
+                                    </option>
+                                </f:for>
+                            </select>
+                        </div>
+                    </f:if>
+
+                    <form method="get" class="cavok-search">
+                        <f:for each="{queryParams}" as="value" key="key">
+                            <input type="hidden" name="{key}" value="{value}" />
+                        </f:for>
+                        <input type="search" name="cavokSearch" value="{search}"
+                               placeholder="{f:translate(key: '{ll}browser.search.placeholder')}"
+                               class="form-control form-control-sm" />
+                    </form>
+
+                    <f:render partial="FolderTree" arguments="{tree: folderTree, currentFolder: currentFolder}" />
+                </div>
+
+                <div class="cavok-main">
+                    <f:if condition="{assets}">
+                        <f:then>
+                            <div class="cavok-asset-grid">
+                                <f:for each="{assets}" as="asset">
+                                    <div class="cavok-asset-item"
+                                         data-identifier="{asset.identifier}"
+                                         data-name="{asset.name}"
+                                         title="{asset.title}">
+                                        <div class="asset-preview-container">
+                                            <f:if condition="{asset.thumbnail}">
+                                                <f:then><img src="{asset.thumbnail}" alt="{asset.title}" class="asset-preview" loading="lazy" /></f:then>
+                                                <f:else><div class="asset-type-icon"><f:translate key="{ll}browser.asset.noPreview" /></div></f:else>
+                                            </f:if>
+                                        </div>
+                                        <div class="asset-name">{asset.title}</div>
+                                        <f:if condition="{asset.width}">
+                                            <div class="asset-meta">{asset.width} &times; {asset.height}</div>
+                                        </f:if>
+                                    </div>
+                                </f:for>
+                            </div>
+
+                            <f:if condition="{hasPreviousPage} || {hasNextPage}">
+                                <nav class="cavok-pagination">
+                                    <f:if condition="{hasPreviousPage}">
+                                        <f:then>
+                                            <a href="#" class="cavok-page" data-page="{previousPage}">
+                                                &laquo; <f:translate key="{ll}browser.pagination.previous" />
+                                            </a>
+                                        </f:then>
+                                        <f:else>
+                                            <span class="cavok-page disabled">
+                                                &laquo; <f:translate key="{ll}browser.pagination.previous" />
+                                            </span>
+                                        </f:else>
+                                    </f:if>
+
+                                    <span class="cavok-pagination-info">
+                                        <f:if condition="{search}">
+                                            <f:then><f:translate key="{ll}browser.pagination.hits" arguments="{0: firstOnPage, 1: lastOnPage}" /></f:then>
+                                            <f:else><f:translate key="{ll}browser.pagination.assets" arguments="{0: firstOnPage, 1: lastOnPage}" /></f:else>
+                                        </f:if>
+                                    </span>
+
+                                    <f:if condition="{hasNextPage}">
+                                        <f:then>
+                                            <a href="#" class="cavok-page" data-page="{nextPage}">
+                                                <f:translate key="{ll}browser.pagination.next" /> &raquo;
+                                            </a>
+                                        </f:then>
+                                        <f:else>
+                                            <span class="cavok-page disabled">
+                                                <f:translate key="{ll}browser.pagination.next" /> &raquo;
+                                            </span>
+                                        </f:else>
+                                    </f:if>
+                                </nav>
+                            </f:if>
+                        </f:then>
+                        <f:else>
+                            <div class="no-assets-message">
+                                <f:if condition="{search}">
+                                    <f:then><f:translate key="{ll}browser.empty.search" /></f:then>
+                                    <f:else><f:translate key="{ll}browser.empty.folder" /></f:else>
+                                </f:if>
+                            </div>
+                        </f:else>
+                    </f:if>
+                </div>
+            </div>
+        </f:if>
+
+    </div>
+</div>
+
+</html>

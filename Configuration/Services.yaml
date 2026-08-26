@@ -1,0 +1,42 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Fairway\Cavok\:
+    resource: '../Classes/*'
+
+  # The FAL driver instantiates this via makeInstance (FAL builds drivers itself
+  # and never routes them through DI), so it has to be public.
+  Fairway\Cavok\Domain\Repository\CavokRepository:
+    public: true
+    arguments:
+      $folderCache: '@cache.cavok_folder'
+      $fileCache: '@cache.cavok_file'
+
+  Fairway\Cavok\Command\TestConnectionCommand:
+    tags:
+      - name: 'console.command'
+        command: 'cavok:test'
+        description: 'Test the connection to the Cavok DAM REST API.'
+        schedulable: false
+
+  Fairway\Cavok\Command\WarmupCacheCommand:
+    tags:
+      - name: 'console.command'
+        command: 'cavok:warmup'
+        description: 'Pre-fill the Cavok folder and file caches.'
+        schedulable: true
+
+  cache.cavok_folder:
+    class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
+    public: true
+    factory: ['@TYPO3\CMS\Core\Cache\CacheManager', 'getCache']
+    arguments: ['cavok_folder']
+
+  cache.cavok_file:
+    class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
+    public: true
+    factory: ['@TYPO3\CMS\Core\Cache\CacheManager', 'getCache']
+    arguments: ['cavok_file']

@@ -1,0 +1,16 @@
+# cat=basic/enable/010; type=string; label=API URL: Cavok REST base URL incl. /rest, e.g. https://your-instance.cavok.pro/rest
+apiUrl =
+# cat=basic/enable/020; type=string; label=Username: Cavok API user, used when a storage leaves its own field empty
+apiUsername =
+# cat=basic/enable/030; type=password; label=Password: Cavok API password; accepts %env(CAVOK_PASSWORD)% so the secret can live in the environment
+apiPassword =
+# cat=basic/enable/040; type=string; label=Language ID: Cavok language id for metadata, 1 = default
+languageId = 1
+# cat=basic/enable/050; type=string; label=Root folder ID: restrict storages to one Cavok directory, empty for the whole tree
+rootFolder =
+# cat=basic/enable/060; type=string; label=Timeout: HTTP timeout in seconds for API calls
+timeout = 30
+# cat=basic/enable/070; type=string; label=Page size: assets fetched per page in the asset browser
+pageSize = 50
+# cat=basic/enable/080; type=string; label=Asset browser folder depth: how many folder levels the element browser walks, one API call per folder
+browserFolderDepth = 4

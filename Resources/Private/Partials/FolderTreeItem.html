@@ -1,0 +1,11 @@
+<li class="cavok-tree-item">
+    <a href="#"
+       class="cavok-folder{f:if(condition: '{item.identifier} == {currentFolder}', then: ' active')}"
+       data-folder="{item.identifier}">
+        <span class="cavok-folder-name">{item.name}</span>
+    </a>
+
+    <f:if condition="{item.children -> f:count()}">
+        <f:render partial="FolderTree" arguments="{tree: item.children, currentFolder: currentFolder}" />
+    </f:if>
+</li>
