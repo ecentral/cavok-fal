@@ -12,8 +12,8 @@ declare(strict_types=1);
 $EM_CONF['cavok'] = [
     'title' => 'Cavok DAM FAL',
     'description' => 'Adds Cavok DAM SaaS FAL driver.',
-    'category' => 'misc',
-    'version' => '0.1.0',
+    'category' => 'be',
+    'version' => '1.0.0',
     'constraints' => [
         'depends' => [
             'typo3' => '13.4.0-14.99.99',
@@ -21,8 +21,8 @@ $EM_CONF['cavok'] = [
     ],
     'state' => 'beta',
     'clearCacheOnLoad' => true,
-    'author' => 'Mohamad Omeirat',
-    'author_email' => 'm.omeirat@ecentral.de',
+    'author' => 'eCentral GmbH',
+    'author_email' => 'support@ecentral.de',
     'author_company' => 'eCentral GmbH',
     'homepage' => 'https://ecentral.de/fairway-dam-typo3',
 ];

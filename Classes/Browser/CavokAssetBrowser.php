@@ -202,12 +202,19 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
                 continue;
             }
 
-            $thumbnail = $asset['thumbnailUrl'];
+            $identifier = CavokUtility::buildAssetIdentifier((string)$asset['id']);
             $items[] = [
-                'identifier' => CavokUtility::buildAssetIdentifier((string)$asset['id']),
+                'identifier' => $identifier,
                 'name' => $name,
                 'title' => $name,
-                'thumbnail' => $thumbnail !== '' ? $thumbnail : null,
+                // Cavok's own thumbnail URL is session-bound and relative to its SOAP endpoint, so the
+                // browser loads thumbnails through the backend (see CavokAssetBrowserController::thumbnail).
+                'thumbnail' => $asset['thumbnailUrl'] !== ''
+                    ? (string)$this->uriBuilder->buildUriFromRoute('ajax_cavok_thumbnail', [
+                        'storageUid' => $storageUid,
+                        'identifier' => $identifier,
+                    ])
+                    : null,
                 'width' => 0,
                 'height' => 0,
             ];

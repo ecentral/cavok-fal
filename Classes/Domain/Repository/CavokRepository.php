@@ -43,6 +43,9 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     /** Re-use a stored session until rejected; kept well below Cavok's server-side lifetime. */
     private const SESSION_LIFETIME = 1800;
 
+    /** Thumbnails and other binaries are served from Cavok's SOAP endpoint, not under the REST base path. */
+    private const SOAP_PATH = '/soap/';
+
     /** @var array<int, CavokClient> */
     private array $clients = [];
 
@@ -520,6 +523,67 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
             }
         }
         return null;
+    }
+
+    /**
+     * Fetch the DAM's thumbnail of an asset. Cavok returns `icon.thumbnailURL` relative to its SOAP
+     * endpoint with the session id baked in, so the URL is rebuilt against the current session here
+     * and never handed to a browser — there it would 404 and expose the API session.
+     *
+     * @return array{contentType: string, body: string}|null null when the asset has no thumbnail
+     */
+    public function getThumbnail(int $storageUid, string $assetId): ?array
+    {
+        $file = $this->getFile($storageUid, $assetId);
+        if ($file === null || $file['thumbnailUrl'] === '') {
+            return null;
+        }
+
+        $parts = parse_url($file['thumbnailUrl']);
+        $path = ltrim((string)($parts['path'] ?? ''), '/');
+        if ($path === '') {
+            return null;
+        }
+        $query = (string)($parts['query'] ?? '');
+        $host = (string)($parts['host'] ?? '');
+        $origin = $host !== '' ? (string)($parts['scheme'] ?? 'https') . '://' . $host . '/' : null;
+
+        return $this->withClient($storageUid, function (CavokClient $client) use ($assetId, $path, $query, $origin): ?array {
+            // The cached URL carries the session that listed the folder; only the current one is valid. Edited
+            // as a string on purpose: parse_str() would collapse Cavok's repeated "param=" arguments.
+            $sid = 'sid=' . rawurlencode((string)$client->getSessionId());
+            $query = preg_match('/(^|&)sid=/', $query) === 1
+                ? (string)preg_replace('/(^|&)sid=[^&]*/', '$1' . $sid, $query, 1)
+                : $sid . ($query !== '' ? '&' . $query : '');
+            $url = ($origin ?? $this->soapBaseUrl($client)) . $path . '?' . $query;
+
+            $response = $client->getHttpClient()->request('GET', $url, ['http_errors' => false]);
+            $status = $response->getStatusCode();
+            $contentType = $response->getHeaderLine('Content-Type');
+
+            if ($status === 200 && str_starts_with($contentType, 'image/')) {
+                return ['contentType' => $contentType, 'body' => (string)$response->getBody()];
+            }
+            if ($status === 500) {
+                // A stale session answers with a SOAP fault; withClient() re-logs in and retries once.
+                throw new NotAuthorizedException(
+                    sprintf('Cavok rejected the thumbnail request for asset %s (HTTP 500).', $assetId),
+                    1752671005
+                );
+            }
+            return null;
+        });
+    }
+
+    /** `https://host/rest/` → `https://host/soap/` */
+    private function soapBaseUrl(CavokClient $client): string
+    {
+        $baseUri = $client->getOptions()->getBaseUri();
+        $scheme = (string)(parse_url($baseUri, PHP_URL_SCHEME) ?: 'https');
+        $host = (string)parse_url($baseUri, PHP_URL_HOST);
+        $port = parse_url($baseUri, PHP_URL_PORT);
+
+        return $scheme . '://' . $host . (is_int($port) ? ':' . $port : '') . self::SOAP_PATH;
     }
 
     /** Download an asset to a temporary file (removed when this repository is destroyed) and return its path. */
