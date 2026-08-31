@@ -11,17 +11,20 @@ declare(strict_types=1);
 
 namespace Fairway\Cavok\Controller\Backend;
 
+use Fairway\Cavok\Domain\Repository\CavokRepository;
 use Fairway\Cavok\Utility\CavokUtility;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Http\JsonResponse;
+use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Turns an asset picked in the browser into an indexed sys_file record and returns
- * its uid, which the JavaScript hands to FormEngine.
+ * its uid, which the JavaScript hands to FormEngine. Also serves the browser's thumbnails,
+ * which Cavok only hands out against its API session.
  */
 class CavokAssetBrowserController
 {
@@ -56,5 +59,43 @@ class CavokAssetBrowserController
             'fileUid' => $file->getUid(),
             'fileName' => $file->getName(),
         ]);
+    }
+
+    /**
+     * Streams an asset's DAM thumbnail. Cavok's thumbnail URL is relative to its SOAP endpoint and
+     * carries the API session id, so it cannot go into an <img> tag; the repository fetches it with
+     * the current session and the bytes are passed through here.
+     */
+    public function thumbnail(ServerRequestInterface $request): ResponseInterface
+    {
+        $parameters = $request->getQueryParams();
+        $identifier = CavokUtility::toString($parameters['identifier'] ?? '');
+        $storageUid = CavokUtility::toInt($parameters['storageUid'] ?? 0);
+
+        if ($storageUid <= 0 || $identifier === '' || !CavokUtility::isAsset($identifier)) {
+            return new Response('php://temp', 400);
+        }
+
+        try {
+            $thumbnail = GeneralUtility::makeInstance(CavokRepository::class)->getThumbnail(
+                $storageUid,
+                CavokUtility::getIdFromCombinedIdentifier($identifier)
+            );
+        } catch (\Throwable) {
+            $thumbnail = null;
+        }
+
+        if ($thumbnail === null) {
+            return new Response('php://temp', 404);
+        }
+
+        $response = new Response('php://temp', 200, [
+            'Content-Type' => $thumbnail['contentType'],
+            // Per backend user only: the route is token-bound, and the DAM's thumbnail rarely changes.
+            'Cache-Control' => 'private, max-age=3600',
+        ]);
+        $response->getBody()->write($thumbnail['body']);
+
+        return $response;
     }
 }

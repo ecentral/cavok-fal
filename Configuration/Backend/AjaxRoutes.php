@@ -16,4 +16,8 @@ return [
         'path' => '/cavok/import-file',
         'target' => CavokAssetBrowserController::class . '::importFile',
     ],
+    'cavok_thumbnail' => [
+        'path' => '/cavok/thumbnail',
+        'target' => CavokAssetBrowserController::class . '::thumbnail',
+    ],
 ];

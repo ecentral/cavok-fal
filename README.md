@@ -75,6 +75,15 @@ unauthenticated.
 - Browse folders and list assets
 - Download, process and render assets (thumbnails, `f:image`, cropping)
 - Search assets from the element browser
+- Measure image width/height for `sys_file_metadata` — the core does that
+  only for local storages, and the crop editor stays hidden without them.
+  Files indexed before 1.1.2 get their dimensions through the scheduler task
+  "Extract metadata in storage"
+
+Thumbnails in the element browser are proxied through the backend route
+`cavok_thumbnail`: Cavok's `thumbnailURL` is relative to its SOAP endpoint and
+carries the API session id, so it is fetched server-side with the current
+session instead of being placed in an `<img>` tag.
 
 Everything else — renaming, moving and deleting assets, creating and deleting
 folders, and filling `sys_file_metadata` from the DAM — is part of
