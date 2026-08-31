@@ -1,16 +1,29 @@
 {
   "name": "fairway/cavok",
   "type": "typo3-cms-extension",
-  "description": "Adds Cavok DAM SaaS FAL driver.",
-  "homepage": "https://gitlab.ecentral.de/fairway/fairway-cavok",
+  "description": "Integrates Cavok Digital Asset Management with TYPO3 and makes centrally managed media assets available directly in the TYPO3 backend.",
+  "homepage": "https://ecentral.de/fairway-dam-typo3",
   "license": "GPL-2.0-or-later",
   "keywords": [
-    "TYPO3 CMS",
+    "TYPO3",
+    "File Abstraction Layer",
+    "Images",
+    "Assets",
     "Cavok",
+    "FAL",
     "DAM",
-    "FAL"
+    "Digital Asset Management",
+    "File Storage",
+    "Asset Browser",
+    "Fairway"
   ],
   "authors": [
+    {
+      "name": "eCentral GmbH",
+      "role": "Project Owner",
+      "email": "support@ecentral.de",
+      "homepage": "https://www.ecentral.de"
+    },
     {
       "name": "Mohamad Omeirat",
       "role": "Developer",
@@ -31,8 +44,12 @@
     "fairway/cavok-api": "@dev"
   },
   "require-dev": {
-    "friendsofphp/php-cs-fixer": "^3.0",
-    "phpstan/phpstan": "^1.10"
+    "phpstan/phpstan": "^2.2",
+    "saschaegerer/phpstan-typo3": "^3.0",
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "rector/rector": "^2.5",
+    "ssch/typo3-rector": "^3.15",
+    "typo3/coding-standards": "^0.9"
   },
   "autoload": {
     "psr-4": {
@@ -56,8 +73,10 @@
     }
   },
   "scripts": {
-    "phpcsfixer": "php-cs-fixer fix --config=.php-cs-fixer.dist.php -v --dry-run --using-cache=no --diff",
-    "phpcsfixer:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php -v --using-cache=no --diff",
-    "phpstan": "phpstan analyse -c phpstan.neon"
+    "cs:check": "php-cs-fixer fix --dry-run --diff --using-cache=no --config=.php-cs-fixer.dist.php",
+    "cs:fix": "php-cs-fixer fix --diff --using-cache=no --config=.php-cs-fixer.dist.php",
+    "analyze:php": "phpstan analyse --ansi --no-progress --memory-limit=768M -c phpstan.neon",
+    "rector:check": "rector process --dry-run --no-progress-bar --memory-limit=768M",
+    "rector:fix": "rector process --no-progress-bar --memory-limit=768M"
   }
 }

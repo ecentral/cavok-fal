@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace Fairway\Cavok\Utility;
 
+use InvalidArgumentException;
+use Stringable;
+
 /**
  * Combined identifiers for the Cavok storage: since Cavok has ids, not paths, kind and id are
  * encoded into one opaque string — `folder<>17782`, `asset<>39507`, `folder<>root`. The `<>`
@@ -47,12 +50,12 @@ final class CavokUtility
 
     /**
      * @return array{scheme: string, identifier: string}
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public static function splitCombinedIdentifier(string $combinedIdentifier): array
     {
         if (!self::isValidCombinedIdentifier($combinedIdentifier)) {
-            throw new \InvalidArgumentException(
+            throw new InvalidArgumentException(
                 'Invalid combined identifier given: ' . $combinedIdentifier,
                 1752672000
             );
@@ -101,7 +104,7 @@ final class CavokUtility
         if (is_string($value)) {
             return $value;
         }
-        if (is_int($value) || is_float($value) || is_bool($value) || $value instanceof \Stringable) {
+        if (is_int($value) || is_float($value) || is_bool($value) || $value instanceof Stringable) {
             return (string)$value;
         }
 

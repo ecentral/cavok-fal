@@ -15,6 +15,7 @@ use Fairway\Cavok\Domain\Repository\CavokRepository;
 use Fairway\Cavok\Utility\CavokUtility;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Resource\File;
@@ -47,7 +48,7 @@ class CavokAssetBrowserController
 
         try {
             $file = $storage->getFile($identifier);
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             return new JsonResponse(['error' => $exception->getMessage()], 400);
         }
 
@@ -81,7 +82,7 @@ class CavokAssetBrowserController
                 $storageUid,
                 CavokUtility::getIdFromCombinedIdentifier($identifier)
             );
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $thumbnail = null;
         }
 

@@ -13,7 +13,9 @@ namespace Fairway\Cavok\Controller;
 
 use Fairway\Cavok\Domain\Repository\CavokRepository;
 use Fairway\Cavok\Resource\Driver\CavokDriver;
+use Fairway\Cavok\Utility\CavokUtility;
 use Psr\Http\Message\ResponseInterface;
+use Throwable;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
@@ -50,7 +52,7 @@ class AssetController extends ActionController
      */
     private function resolveStorages(): array
     {
-        $storageUid = (int)($this->settings['storageUid'] ?? 0);
+        $storageUid = CavokUtility::toInt($this->settings['storageUid'] ?? 0);
         if ($storageUid > 0) {
             $storage = $this->storageRepository->findByUid($storageUid);
             return $storage !== null ? [$storage] : [];
@@ -69,7 +71,7 @@ class AssetController extends ActionController
         $warnings = [];
 
         // Without an explicit processing folder, FAL tries to create _processed_ inside the DAM and the first thumbnail dies.
-        $processingFolder = trim((string)($storage->getStorageRecord()['processingfolder'] ?? ''));
+        $processingFolder = trim(CavokUtility::toString($storage->getStorageRecord()['processingfolder'] ?? ''));
         if ($processingFolder === '') {
             $warnings[] = 'No processing folder configured. Set it to a local storage '
                 . '(e.g. "1:/_processed_/") — otherwise TYPO3 tries to create "_processed_" '
@@ -104,10 +106,10 @@ class AssetController extends ActionController
             'online' => $storage->isOnline(),
             'browsable' => $storage->isBrowsable(),
             'writable' => $storage->isWritable(),
-            'apiUrl' => (string)($configuration['apiUrl'] ?? ''),
-            'apiUsername' => (string)($configuration['apiUsername'] ?? ''),
-            'hasPassword' => trim((string)($configuration['apiPassword'] ?? '')) !== '',
-            'languageId' => (int)($configuration['languageId'] ?? 1),
+            'apiUrl' => CavokUtility::toString($configuration['apiUrl'] ?? ''),
+            'apiUsername' => CavokUtility::toString($configuration['apiUsername'] ?? ''),
+            'hasPassword' => trim(CavokUtility::toString($configuration['apiPassword'] ?? '')) !== '',
+            'languageId' => CavokUtility::toInt($configuration['languageId'] ?? 1, 1),
             'tested' => false,
             'connected' => false,
             'message' => '',
@@ -130,7 +132,7 @@ class AssetController extends ActionController
                 $folders
             );
             $row['message'] = sprintf('Login successful — %d root folder(s) visible.', count($folders));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $row['message'] = $e->getMessage();
         }
 

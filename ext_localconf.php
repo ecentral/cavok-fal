@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Fairway\Cavok\Controller\AssetController;
 use Fairway\Cavok\Resource\Driver\CavokDriver;
 use Fairway\Cavok\Resource\Metadata\ImageDimensionExtractor;
+use TYPO3\CMS\Backend\Form\Container\FilesControlContainer;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
 use TYPO3\CMS\Core\Resource\Index\ExtractorRegistry;
@@ -34,7 +35,7 @@ defined('TYPO3') or die();
     GeneralUtility::makeInstance(ExtractorRegistry::class)->registerExtractionService(ImageDimensionExtractor::class);
 
     // Hook the "Cavok" open button into the FormEngine file selectors.
-    $GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects'][\TYPO3\CMS\Backend\Form\Container\FilesControlContainer::class] = [
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects'][FilesControlContainer::class] = [
         'className' => \Fairway\Cavok\Form\Container\FilesControlContainer::class,
     ];
 

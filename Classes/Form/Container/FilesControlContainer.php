@@ -33,22 +33,18 @@ class FilesControlContainer extends CoreFilesControlContainer
     /** The core declares this private, so it is repeated here. */
     protected const FILE_REFERENCE_TABLE = 'sys_file_reference';
 
-    /** The core keeps its own processor private, so it is captured again here. */
-    protected InlineStackProcessor $stackProcessor;
-
     public function __construct(
         IconFactory $iconFactory,
-        InlineStackProcessor $inlineStackProcessor,
+        /** The core keeps its own processor private, so it is captured again here. */
+        protected InlineStackProcessor $stackProcessor,
         EventDispatcherInterface $eventDispatcher,
         OnlineMediaHelperRegistry $onlineMediaHelperRegistry,
         DefaultUploadFolderResolver $defaultUploadFolderResolver,
         HashService $hashService,
     ) {
-        $this->stackProcessor = $inlineStackProcessor;
-
         parent::__construct(
             $iconFactory,
-            $inlineStackProcessor,
+            $this->stackProcessor,
             $eventDispatcher,
             $onlineMediaHelperRegistry,
             $defaultUploadFolderResolver,
@@ -67,6 +63,7 @@ class FilesControlContainer extends CoreFilesControlContainer
     protected function getFileSelectors(...$arguments): array
     {
         $selectors = parent::getFileSelectors(...$arguments);
+        /** @var array<int, string> $selectors */
 
         $inlineStructure = count($arguments) >= 3 && is_array($arguments[0]) ? $arguments[0] : null;
         $inlineConfiguration = count($arguments) >= 3 ? ($arguments[1] ?? null) : ($arguments[0] ?? null);
@@ -75,9 +72,11 @@ class FilesControlContainer extends CoreFilesControlContainer
             return $selectors;
         }
 
-        $children = $this->data['parameterArray']['fieldConf']['children'] ?? [];
+        $parameterArray = is_array($this->data['parameterArray'] ?? null) ? $this->data['parameterArray'] : [];
+        $fieldConf = is_array($parameterArray['fieldConf'] ?? null) ? $parameterArray['fieldConf'] : [];
+        $children = is_countable($fieldConf['children'] ?? null) ? $fieldConf['children'] : [];
 
-        if ((int)($inlineConfiguration['maxitems'] ?? 0) <= count($children)) {
+        if (CavokUtility::toInt($inlineConfiguration['maxitems'] ?? 0) <= count($children)) {
             return $selectors;
         }
 
@@ -129,12 +128,12 @@ class FilesControlContainer extends CoreFilesControlContainer
      */
     protected function domObjectIdPrefix(?array $inlineStructure): string
     {
-        $pid = $this->data['inlineFirstPid'] ?? 0;
+        $pid = CavokUtility::toInt($this->data['inlineFirstPid'] ?? 0);
 
         if ($inlineStructure !== null && method_exists($this->stackProcessor, 'getDomObjectIdPrefixFromStructure')) {
-            return $this->stackProcessor->getDomObjectIdPrefixFromStructure($inlineStructure, $pid);
+            return CavokUtility::toString($this->stackProcessor->getDomObjectIdPrefixFromStructure($inlineStructure, $pid));
         }
 
-        return $this->stackProcessor->getCurrentStructureDomObjectIdPrefix($pid);
+        return CavokUtility::toString($this->stackProcessor->getCurrentStructureDomObjectIdPrefix($pid));
     }
 }

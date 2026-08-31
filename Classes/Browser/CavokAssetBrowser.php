@@ -71,9 +71,10 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
         $storageUid = $this->storage->getUid();
 
         $rootIdentifier = $this->storage->getRootLevelFolder()->getIdentifier();
-        $currentFolder = (string)($this->getRequest()->getQueryParams()['cavokFolder'] ?? $rootIdentifier);
-        $search = trim((string)($this->getRequest()->getQueryParams()['cavokSearch'] ?? ''));
-        $page = max(1, (int)($this->getRequest()->getQueryParams()['cavokPage'] ?? 1));
+        $queryParams = $this->getRequest()->getQueryParams();
+        $currentFolder = CavokUtility::toString($queryParams['cavokFolder'] ?? $rootIdentifier, $rootIdentifier);
+        $search = trim(CavokUtility::toString($queryParams['cavokSearch'] ?? ''));
+        $page = max(1, CavokUtility::toInt($queryParams['cavokPage'] ?? 1, 1));
 
         $pageSize = $repository->getPageSize();
         $result = $this->buildAssetList($repository, $storageUid, $rootIdentifier, $currentFolder, $search, $page, $pageSize);
@@ -245,8 +246,8 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
     protected function selectStorage(ServerRequestInterface $request): ?ResourceStorage
     {
         $candidates = [
-            (int)($request->getQueryParams()['cavokStorage'] ?? 0),
-            (int)(explode('|', $this->bparams)[5] ?? 0),
+            CavokUtility::toInt($request->getQueryParams()['cavokStorage'] ?? 0),
+            CavokUtility::toInt(explode('|', $this->bparams)[5] ?? 0),
         ];
 
         foreach ($candidates as $uid) {

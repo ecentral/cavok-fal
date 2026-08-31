@@ -19,6 +19,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Throwable;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 
@@ -85,11 +86,11 @@ class TestConnectionCommand extends Command
         $configuration = $storage->getConfiguration();
 
         $io->definitionList(
-            ['API URL' => (string)($configuration['apiUrl'] ?? '-')],
-            ['Username' => (string)($configuration['apiUsername'] ?? '-')],
-            ['Password' => trim((string)($configuration['apiPassword'] ?? '')) !== '' ? '*** (set)' : '(empty)'],
-            ['Language ID' => (string)($configuration['languageId'] ?? '-')],
-            ['Root folder' => trim((string)($configuration['rootFolder'] ?? '')) ?: '(all)'],
+            ['API URL' => CavokUtility::toString($configuration['apiUrl'] ?? '-', '-')],
+            ['Username' => CavokUtility::toString($configuration['apiUsername'] ?? '-', '-')],
+            ['Password' => trim(CavokUtility::toString($configuration['apiPassword'] ?? '')) !== '' ? '*** (set)' : '(empty)'],
+            ['Language ID' => CavokUtility::toString($configuration['languageId'] ?? '-', '-')],
+            ['Root folder' => trim(CavokUtility::toString($configuration['rootFolder'] ?? '')) ?: '(all)'],
         );
 
         try {
@@ -108,8 +109,8 @@ class TestConnectionCommand extends Command
                 $io->table(['dirID', 'Name', 'Assets', 'Path'], $rows);
             }
             return true;
-        } catch (\Throwable $e) {
-            $io->error(sprintf('%s: %s', get_class($e), $e->getMessage()));
+        } catch (Throwable $e) {
+            $io->error(sprintf('%s: %s', $e::class, $e->getMessage()));
             return false;
         }
     }

@@ -11,9 +11,11 @@ declare(strict_types=1);
 
 namespace Fairway\Cavok\Exception;
 
+use RuntimeException;
+
 /**
  * Base class for everything this extension throws.
  */
-abstract class CavokException extends \RuntimeException
+abstract class CavokException extends RuntimeException
 {
 }

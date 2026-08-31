@@ -19,6 +19,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Throwable;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 
@@ -67,8 +68,8 @@ class WarmupCacheCommand extends Command
                 $this->cavokRepository->flushCache($storage->getUid());
                 $counts = $this->warmup($storage, CavokUtility::ROOT_FOLDER_ID);
                 $io->success(sprintf('Cached %d folder(s) and %d file(s).', $counts['folders'], $counts['files']));
-            } catch (\Throwable $e) {
-                $io->error(sprintf('%s: %s', get_class($e), $e->getMessage()));
+            } catch (Throwable $e) {
+                $io->error(sprintf('%s: %s', $e::class, $e->getMessage()));
                 return Command::FAILURE;
             }
         }

@@ -13,6 +13,7 @@ namespace Fairway\Cavok\Resource\Metadata;
 
 use Fairway\Cavok\Resource\Driver\CavokDriver;
 use Fairway\Cavok\Utility\CavokUtility;
+use Throwable;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Index\ExtractorInterface;
 use TYPO3\CMS\Core\Type\File\ImageInfo;
@@ -72,7 +73,7 @@ class ImageDimensionExtractor implements ExtractorInterface
             $imageInfo = GeneralUtility::makeInstance(ImageInfo::class, $file->getForLocalProcessing(false));
             $width = $imageInfo->getWidth();
             $height = $imageInfo->getHeight();
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return [];
         }
 

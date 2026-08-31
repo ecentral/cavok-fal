@@ -20,8 +20,10 @@ use Fairway\CavokApi\Endpoint\Search\Search;
 use Fairway\CavokApi\Exception\NotAuthorizedException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
+use RuntimeException;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Registry;
+use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -203,8 +205,10 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         }
 
         // Same merge the driver applies: global defaults under the FlexForm.
+        $configuration = $storage->getConfiguration();
+        /** @var array<string, mixed> $configuration */
         return $this->configurations[$storageUid] = ExtensionConfig::mergeStorageConfiguration(
-            $storage->getConfiguration()
+            $configuration
         );
     }
 
@@ -218,6 +222,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         $cacheKey = $this->cacheKey('dirs', $storageUid, $folderId);
         $cached = $this->folderCache->get($cacheKey);
         if (is_array($cached)) {
+            /** @var array<int, CavokFolder> $cached */
             return $cached;
         }
 
@@ -324,6 +329,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         $cacheKey = $this->cacheKey('files', $storageUid, $folderId . ($recursive ? ':r' : ''));
         $cached = $this->fileCache->get($cacheKey);
         if (is_array($cached)) {
+            /** @var array<int, CavokFile> $cached */
             return $cached;
         }
 
@@ -374,6 +380,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         $cacheKey = $this->cacheKey('search', $storageUid, sprintf('%s:%d:%d', $text, $page, $pageSize));
         $cached = $this->fileCache->get($cacheKey);
         if (is_array($cached)) {
+            /** @var array<int, CavokFile> $cached */
             return $cached;
         }
 
@@ -502,7 +509,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
                 if ($value === null) {
                     continue;
                 }
-                if ((string)($entry['metaID'] ?? '') === (string)CavokUtility::META_ID_FILESIZE) {
+                if (CavokUtility::toString($entry['metaID'] ?? '') === (string)CavokUtility::META_ID_FILESIZE) {
                     $result['size'] = (int)$value;
                     return $result;
                 }
@@ -517,7 +524,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     private function decodeFirstValue(array $entry): ?string
     {
         foreach ((array)($entry['metaValue'] ?? []) as $value) {
-            $decoded = base64_decode((string)$value, true);
+            $decoded = base64_decode(CavokUtility::toString($value), true);
             if ($decoded !== false && $decoded !== '') {
                 return $decoded;
             }
@@ -591,7 +598,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     {
         $file = $this->getFile($storageUid, $assetId);
         if ($file === null) {
-            throw new \TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException(
+            throw new FileDoesNotExistException(
                 sprintf('Cavok asset %s does not exist.', $assetId),
                 1752671004
             );
@@ -609,7 +616,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         $source = $response->getBody()->detach();
         $target = fopen($temporaryPath, 'wb');
         if ($source === null || $target === false) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 sprintf('Could not open a stream to download Cavok asset %s.', $assetId),
                 1752671002
             );
@@ -618,7 +625,7 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
         fclose($target);
 
         if (!is_file($temporaryPath) || filesize($temporaryPath) === 0) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 sprintf('Downloading Cavok asset %s produced no data.', $assetId),
                 1752671003
             );
