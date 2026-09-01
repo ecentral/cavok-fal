@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Fairway\Cavok\Configuration;
 
 use Fairway\Cavok\Utility\CavokUtility;
+use Throwable;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -33,12 +34,17 @@ final class ExtensionConfig
     {
         try {
             $configuration = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::EXTENSION_KEY);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // No extension configuration yet (fresh install) is not an error.
             return [];
         }
 
-        return is_array($configuration) ? $configuration : [];
+        if (!is_array($configuration)) {
+            return [];
+        }
+
+        /** @var array<string, mixed> $configuration */
+        return $configuration;
     }
 
     /**

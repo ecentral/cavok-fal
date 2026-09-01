@@ -15,10 +15,14 @@ use Fairway\Cavok\Configuration\ExtensionConfig;
 use Fairway\Cavok\Domain\Repository\CavokRepository;
 use Fairway\Cavok\Exception\NotImplementedException;
 use Fairway\Cavok\Utility\CavokUtility;
+use Normalizer;
+use RuntimeException;
 use TYPO3\CMS\Core\Resource\Capabilities;
 use TYPO3\CMS\Core\Resource\Driver\AbstractHierarchicalFilesystemDriver;
+use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\Exception\FolderDoesNotExistException;
 use TYPO3\CMS\Core\Resource\Exception\InvalidFileNameException;
+use TYPO3\CMS\Core\Resource\MimeTypeDetector;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -49,7 +53,9 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
     public function processConfiguration(): void
     {
         // Fold global extension-config defaults in so a storage with empty API URL/credentials inherits them.
-        $this->configuration = ExtensionConfig::mergeStorageConfiguration($this->configuration);
+        $configuration = $this->configuration;
+        /** @var array<string, mixed> $configuration */
+        $this->configuration = ExtensionConfig::mergeStorageConfiguration($configuration);
 
         $this->validConfiguration = $this->storageUid > 0
             && trim(CavokUtility::toString($this->configuration['apiUrl'] ?? '')) !== ''
@@ -63,7 +69,9 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
         }
         // FAL builds drivers itself with no DI, so instantiate the repository manually.
         $this->cavokRepository = GeneralUtility::makeInstance(CavokRepository::class);
-        $this->cavokRepository->setConfiguration($this->storageUid(), $this->configuration);
+        $configuration = $this->configuration;
+        /** @var array<string, mixed> $configuration */
+        $this->cavokRepository->setConfiguration($this->storageUid(), $configuration);
     }
 
     public function mergeConfigurationCapabilities(Capabilities $capabilities): Capabilities
@@ -101,9 +109,10 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
 
     public function sanitizeFileName(string $fileName, string $charset = ''): string
     {
-        $fileName = \Normalizer::normalize($fileName) ?: $fileName;
-        $cleanFileName = (string)preg_replace('#[\\x00-\\x1f/\\\\]#u', '_', trim($fileName));
-        $cleanFileName = rtrim($cleanFileName, '.');
+        $normalizedFileName = Normalizer::normalize($fileName);
+        $fileName = is_string($normalizedFileName) ? $normalizedFileName : $fileName;
+        $cleanFileName = preg_replace('#[\\x00-\\x1f/\\\\]#u', '_', trim($fileName));
+        $cleanFileName = rtrim($cleanFileName ?? '', '.');
         if ($cleanFileName === '') {
             throw new InvalidFileNameException(
                 'File name "' . $fileName . '" is invalid.',
@@ -246,7 +255,12 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
     public function getFileContents(string $fileIdentifier): string
     {
         $localPath = $this->getFileForLocalProcessing($fileIdentifier, false);
-        return $localPath !== '' ? (string)file_get_contents($localPath) : '';
+        if ($localPath === '') {
+            return '';
+        }
+
+        $contents = file_get_contents($localPath);
+        return $contents !== false ? $contents : '';
     }
 
     public function getFileForLocalProcessing(string $fileIdentifier, bool $writable = true): string
@@ -278,7 +292,7 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
 
         $file = $this->repository()->getFile($this->storageUid(), $this->idOf($fileIdentifier));
         if ($file === null) {
-            throw new \TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException(
+            throw new FileDoesNotExistException(
                 sprintf('Cavok asset "%s" does not exist.', $fileIdentifier),
                 1752673000
             );
@@ -521,13 +535,15 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
     protected function repository(): CavokRepository
     {
         if ($this->cavokRepository === null) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'The Cavok storage is not configured. Add API URL and credentials to the storage record.',
                 1752673002
             );
         }
         // A singleton serves every storage, so re-assert its configuration before use.
-        $this->cavokRepository->setConfiguration($this->storageUid(), $this->configuration);
+        $configuration = $this->configuration;
+        /** @var array<string, mixed> $configuration */
+        $this->cavokRepository->setConfiguration($this->storageUid(), $configuration);
         return $this->cavokRepository;
     }
 
@@ -563,16 +579,13 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
     private function passesFilters(string $identifier, string $name, string $parentIdentifier, array $callbacks): bool
     {
         foreach ($callbacks as $callback) {
-            if (!is_callable($callback)) {
-                continue;
-            }
             $result = $callback($name, $identifier, $parentIdentifier, [], $this);
             // -1 means "filtered out"; true/1 means keep.
             if ($result === -1) {
                 return false;
             }
             if ($result === false) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'Could not apply file/folder name filter to ' . $identifier,
                     1752673003
                 );
@@ -588,10 +601,10 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
     private function sortFiles(array $files, string $sort, bool $sortRev): array
     {
         $comparator = match ($sort) {
-            'size' => static fn (array $a, array $b): int => (int)$a['size'] <=> (int)$b['size'],
-            'fileext' => static fn (array $a, array $b): int => strcasecmp((string)$a['extension'], (string)$b['extension']),
-            'tstamp' => static fn (array $a, array $b): int => (int)$a['mtime'] <=> (int)$b['mtime'],
-            default => static fn (array $a, array $b): int => strcasecmp((string)$a['name'], (string)$b['name']),
+            'size' => static fn (array $a, array $b): int => $a['size'] <=> $b['size'],
+            'fileext' => static fn (array $a, array $b): int => strcasecmp(CavokUtility::toString($a['extension']), CavokUtility::toString($b['extension'])),
+            'tstamp' => static fn (array $a, array $b): int => $a['mtime'] <=> $b['mtime'],
+            default => static fn (array $a, array $b): int => strcasecmp(CavokUtility::toString($a['name']), CavokUtility::toString($b['name'])),
         };
         usort($files, $comparator);
         return $sortRev ? array_reverse($files) : $files;
@@ -616,7 +629,7 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
             return 'application/octet-stream';
         }
         // Map from the extension rather than downloading the asset to sniff its type.
-        $mimeTypes = (new \TYPO3\CMS\Core\Resource\MimeTypeDetector())->getMimeTypesForFileExtension($extension);
+        $mimeTypes = (new MimeTypeDetector())->getMimeTypesForFileExtension($extension);
         return $mimeTypes[0] ?? 'application/octet-stream';
     }
 
