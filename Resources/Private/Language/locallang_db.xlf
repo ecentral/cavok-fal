@@ -33,6 +33,12 @@
             <trans-unit id="driver.timeout">
                 <source>HTTP timeout (seconds)</source>
             </trans-unit>
+            <trans-unit id="driver.pageSize">
+                <source>Page size: assets fetched per page in the asset browser</source>
+            </trans-unit>
+            <trans-unit id="driver.browserFolderDepth">
+                <source>Asset browser folder depth: folder levels the element browser walks, one API call per folder</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

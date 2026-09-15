@@ -67,6 +67,28 @@
                     </range>
                 </config>
             </timeout>
+            <pageSize>
+                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.pageSize</label>
+                <config>
+                    <type>number</type>
+                    <size>10</size>
+                    <default>50</default>
+                    <range>
+                        <lower>1</lower>
+                    </range>
+                </config>
+            </pageSize>
+            <browserFolderDepth>
+                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.browserFolderDepth</label>
+                <config>
+                    <type>number</type>
+                    <size>10</size>
+                    <default>4</default>
+                    <range>
+                        <lower>1</lower>
+                    </range>
+                </config>
+            </browserFolderDepth>
         </el>
     </ROOT>
 </T3DataStructure>

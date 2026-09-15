@@ -76,7 +76,7 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
         $search = trim(CavokUtility::toString($queryParams['cavokSearch'] ?? ''));
         $page = max(1, CavokUtility::toInt($queryParams['cavokPage'] ?? 1, 1));
 
-        $pageSize = $repository->getPageSize();
+        $pageSize = $repository->getPageSize($storageUid);
         $result = $this->buildAssetList($repository, $storageUid, $rootIdentifier, $currentFolder, $search, $page, $pageSize);
 
         $this->view->assignMultiple([
@@ -147,7 +147,7 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
      */
     protected function collectSubFolders(CavokRepository $repository, int $storageUid, string $folderId, int $depth): array
     {
-        if ($depth > $repository->getBrowserFolderDepth()) {
+        if ($depth > $repository->getBrowserFolderDepth($storageUid)) {
             return [];
         }
 

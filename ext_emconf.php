@@ -10,8 +10,7 @@ declare(strict_types=1);
  */
 
 $EM_CONF['cavok'] = [
-    'title' => 'Cavok DAM FAL',
-    'description' => 'Adds Cavok DAM SaaS FAL driver.',
+    'description' => 'Cavok Fal - Integrates Cavok Digital Asset Management with TYPO3 and provides direct access to centrally managed assets within the TYPO3 backend.',
     'category' => 'be',
     'version' => '1.0.0',
     'constraints' => [
