@@ -1,5 +1,7 @@
 ### Update
 
+1.2.0 - The extension configuration is gone: `pageSize` and `browserFolderDepth` moved into the storage FlexForm next to the connection settings, and the global fallback for empty storage fields was removed — every storage now carries its full configuration itself. Systems that relied on the extension configuration must fill the storage record once
+
 1.1.2 - Fix: asset-browser thumbnails were broken — Cavok's `thumbnailURL` is relative to its SOAP endpoint and carries the API session id, so the `<img>` tag resolved it against the TYPO3 backend (404). They are now served through the backend AJAX route `cavok_thumbnail`, fetched with the current session; the session id no longer reaches the browser and the CSP extension for the Cavok hosts is gone. Fix: the crop editor showed "No image dimensions could be determined" for every Cavok image without premium — the core measures width/height only for local storages, so the new `ImageDimensionExtractor` supplies them. Already indexed files pick them up through the scheduler task "Extract metadata in storage"
 
 1.1.1 - PHPStan runs on level max: configuration and API values are read through scalar-safe `CavokUtility::toString()`/`toInt()`/`toFloat()`, repository results carry the `CavokFile`/`CavokFolder` array shapes, and the AJAX import reads its parameters type-safely

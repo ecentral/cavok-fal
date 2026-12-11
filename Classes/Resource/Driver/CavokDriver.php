@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Fairway\Cavok\Resource\Driver;
 
-use Fairway\Cavok\Configuration\ExtensionConfig;
 use Fairway\Cavok\Domain\Repository\CavokRepository;
 use Fairway\Cavok\Exception\NotImplementedException;
 use Fairway\Cavok\Utility\CavokUtility;
@@ -52,11 +51,6 @@ class CavokDriver extends AbstractHierarchicalFilesystemDriver
 
     public function processConfiguration(): void
     {
-        // Fold global extension-config defaults in so a storage with empty API URL/credentials inherits them.
-        $configuration = $this->configuration;
-        /** @var array<string, mixed> $configuration */
-        $this->configuration = ExtensionConfig::mergeStorageConfiguration($configuration);
-
         $this->validConfiguration = $this->storageUid > 0
             && trim(CavokUtility::toString($this->configuration['apiUrl'] ?? '')) !== ''
             && trim(CavokUtility::toString($this->configuration['apiUsername'] ?? '')) !== '';

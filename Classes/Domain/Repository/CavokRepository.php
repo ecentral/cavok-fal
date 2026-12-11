@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Fairway\Cavok\Domain\Repository;
 
 use Fairway\Cavok\Client\CavokClientFactory;
-use Fairway\Cavok\Configuration\ExtensionConfig;
 use Fairway\Cavok\Exception\CavokConfigurationException;
 use Fairway\Cavok\Utility\CavokUtility;
 use Fairway\CavokApi\CavokClient;
@@ -204,12 +203,9 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
             );
         }
 
-        // Same merge the driver applies: global defaults under the FlexForm.
         $configuration = $storage->getConfiguration();
         /** @var array<string, mixed> $configuration */
-        return $this->configurations[$storageUid] = ExtensionConfig::mergeStorageConfiguration(
-            $configuration
-        );
+        return $this->configurations[$storageUid] = $configuration;
     }
 
     /**
@@ -404,15 +400,17 @@ class CavokRepository implements SingletonInterface, LoggerAwareInterface
     }
 
     /** Assets shown per page in the element browser. */
-    public function getPageSize(): int
+    public function getPageSize(int $storageUid): int
     {
-        return ExtensionConfig::pageSize();
+        $value = CavokUtility::toInt($this->getConfiguration($storageUid)['pageSize'] ?? 0);
+        return $value > 0 ? $value : 50;
     }
 
     /** How many folder levels the element browser walks — one API call per folder. */
-    public function getBrowserFolderDepth(): int
+    public function getBrowserFolderDepth(int $storageUid): int
     {
-        return ExtensionConfig::browserFolderDepth();
+        $value = CavokUtility::toInt($this->getConfiguration($storageUid)['browserFolderDepth'] ?? 0);
+        return $value > 0 ? $value : 4;
     }
 
     /**
