@@ -1,8 +1,8 @@
 plugin.tx_cavok {
     view {
-        templateRootPaths.0 = EXT:cavok/Resources/Private/Templates/
-        partialRootPaths.0 = EXT:cavok/Resources/Private/Partials/
-        layoutRootPaths.0 = EXT:cavok/Resources/Private/Layouts/
+        templateRootPaths.0 = EXT:cavok_fal/Resources/Private/Templates/
+        partialRootPaths.0 = EXT:cavok_fal/Resources/Private/Partials/
+        layoutRootPaths.0 = EXT:cavok_fal/Resources/Private/Layouts/
     }
 
     settings {

@@ -9,7 +9,10 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-$EM_CONF['cavok'] = [
+$_EXTKEY = 'cavok_fal';
+
+$EM_CONF[$_EXTKEY] = [
+    'title' => 'Cavok (FAL)',
     'description' => 'Cavok Fal - Integrates Cavok Digital Asset Management with TYPO3 and provides direct access to centrally managed assets within the TYPO3 backend.',
     'category' => 'be',
     'version' => '1.0.0',
@@ -18,9 +21,9 @@ $EM_CONF['cavok'] = [
             'typo3' => '13.4.0-14.99.99',
         ],
     ],
-    'state' => 'beta',
+    'state' => 'stable',
     'clearCacheOnLoad' => true,
-    'author' => 'eCentral GmbH',
+    'author' => 'Team Systems',
     'author_email' => 'support@ecentral.de',
     'author_company' => 'eCentral GmbH',
     'homepage' => 'https://ecentral.de/fairway-dam-typo3',

@@ -26,7 +26,7 @@ defined('TYPO3') or die();
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['fal']['registeredDrivers'][CavokDriver::DRIVER_NAME] = [
         'class' => CavokDriver::class,
         'shortName' => CavokDriver::DRIVER_NAME,
-        'flexFormDS' => 'FILE:EXT:cavok/Configuration/FlexForm/CavokDriver.xml',
+        'flexFormDS' => 'FILE:EXT:cavok_fal/Configuration/FlexForm/CavokDriver.xml',
         'label' => 'Cavok DAM',
     ];
 
