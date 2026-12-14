@@ -1,5 +1,5 @@
 {
-  "name": "fairway/cavok",
+  "name": "fairway/cavok-fal",
   "type": "typo3-cms-extension",
   "description": "Cavok Fal - Integrates Cavok Digital Asset Management with TYPO3 and provides direct access to centrally managed assets within the TYPO3 backend.",
   "homepage": "https://ecentral.de/fairway-dam-typo3",
@@ -63,7 +63,7 @@
   },
   "extra": {
     "typo3/cms": {
-      "extension-key": "cavok"
+      "extension-key": "cavok_fal"
     }
   },
   "config": {

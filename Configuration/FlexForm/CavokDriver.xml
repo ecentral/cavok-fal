@@ -4,8 +4,8 @@
         <type>array</type>
         <el>
             <apiUrl>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.apiUrl</label>
-                <description>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.apiUrl.description</description>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.apiUrl</label>
+                <description>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.apiUrl.description</description>
                 <config>
                     <type>input</type>
                     <required>1</required>
@@ -14,8 +14,8 @@
                 </config>
             </apiUrl>
             <apiUsername>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.apiUsername</label>
-                <description>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.credentials.description</description>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.apiUsername</label>
+                <description>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.credentials.description</description>
                 <config>
                     <type>input</type>
                     <required>1</required>
@@ -24,8 +24,8 @@
                 </config>
             </apiUsername>
             <apiPassword>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.apiPassword</label>
-                <description>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.credentials.description</description>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.apiPassword</label>
+                <description>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.credentials.description</description>
                 <config>
                     <type>password</type>
                     <hashed>0</hashed>
@@ -35,8 +35,8 @@
                 </config>
             </apiPassword>
             <languageId>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.languageId</label>
-                <description>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.languageId.description</description>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.languageId</label>
+                <description>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.languageId.description</description>
                 <config>
                     <type>number</type>
                     <size>10</size>
@@ -47,8 +47,8 @@
                 </config>
             </languageId>
             <rootFolder>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.rootFolder</label>
-                <description>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.rootFolder.description</description>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.rootFolder</label>
+                <description>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.rootFolder.description</description>
                 <config>
                     <type>input</type>
                     <eval>trim</eval>
@@ -56,7 +56,7 @@
                 </config>
             </rootFolder>
             <timeout>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.timeout</label>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.timeout</label>
                 <config>
                     <type>number</type>
                     <size>10</size>
@@ -68,7 +68,7 @@
                 </config>
             </timeout>
             <pageSize>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.pageSize</label>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.pageSize</label>
                 <config>
                     <type>number</type>
                     <size>10</size>
@@ -79,7 +79,7 @@
                 </config>
             </pageSize>
             <browserFolderDepth>
-                <label>LLL:EXT:cavok/Resources/Private/Language/locallang_db.xlf:driver.browserFolderDepth</label>
+                <label>LLL:EXT:cavok_fal/Resources/Private/Language/locallang_db.xlf:driver.browserFolderDepth</label>
                 <config>
                     <type>number</type>
                     <size>10</size>

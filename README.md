@@ -1,4 +1,4 @@
-# fairway/cavok
+# fairway/cavok-fal
 
 Mounts a [Cavok](https://www.cavok.pro/) DAM (Peak-14) as a native file storage
 in TYPO3 v13. Editors browse the DAM in the file list and use its assets like any
@@ -7,7 +7,7 @@ other file — no copies, no import step.
 This is the **basic** extension: browsing, downloading and rendering only, no
 writes and no metadata extraction. Those live in `fairway/cavok-premium`.
 
-- Composer: `fairway/cavok` · extension key `cavok`
+- Composer: `fairway/cavok-fal` · extension key `cavok_fal`
 - Requires: TYPO3 ^13.4, PHP ^8.2, `fairway/cavok-api`
 
 ## Setting up a storage

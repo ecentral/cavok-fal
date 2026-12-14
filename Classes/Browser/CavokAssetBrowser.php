@@ -30,7 +30,7 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
 {
     public const IDENTIFIER = 'cavok';
 
-    public const LANG_FILE = 'LLL:EXT:cavok/Resources/Private/Language/locallang_be.xlf';
+    public const LANG_FILE = 'LLL:EXT:cavok_fal/Resources/Private/Language/locallang_be.xlf';
 
     protected string $identifier = self::IDENTIFIER;
 
@@ -46,7 +46,7 @@ class CavokAssetBrowser extends AbstractElementBrowser implements ElementBrowser
         $this->storages = $this->cavokStorages();
         $this->storage = $this->selectStorage($request);
         $this->pageRenderer->loadJavaScriptModule('@fairway/cavok/browse-cavok-assets.js');
-        $this->pageRenderer->addCssFile('EXT:cavok/Resources/Public/Css/CavokAssetBrowser.css');
+        $this->pageRenderer->addCssFile('EXT:cavok_fal/Resources/Public/Css/CavokAssetBrowser.css');
         $this->pageRenderer->addInlineLanguageLabelFile(substr(self::LANG_FILE, 4));
     }
 

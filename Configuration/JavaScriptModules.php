@@ -14,6 +14,6 @@ return [
         'backend',
     ],
     'imports' => [
-        '@fairway/cavok/' => 'EXT:cavok/Resources/Public/JavaScript/',
+        '@fairway/cavok/' => 'EXT:cavok_fal/Resources/Public/JavaScript/',
     ],
 ];

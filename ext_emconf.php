@@ -9,7 +9,9 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-$EM_CONF['cavok'] = [
+$_EXTKEY = 'cavok_fal';
+
+$EM_CONF[$_EXTKEY] = [
     'description' => 'Cavok Fal - Integrates Cavok Digital Asset Management with TYPO3 and provides direct access to centrally managed assets within the TYPO3 backend.',
     'category' => 'be',
     'version' => '1.0.0',
